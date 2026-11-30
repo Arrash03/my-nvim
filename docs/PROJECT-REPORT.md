@@ -94,8 +94,11 @@ tab. Only explicit exceptions opt into spaces: Python
 case and in every exception and checks the resulting character.
 
 Optional Git Lens works without bundling git: when a `git` executable is on
-`PATH`, added/deleted lines get signcolumn marks (staged + unstaged),
-`:NVFGitBlame` (`<leader>gb`) overlays compact author/date/summary blame text,
+`PATH`, added/deleted lines get signcolumn marks (staged + unstaged), the
+cursor line automatically gets a debounced `short-sha · author · date · commit
+summary` virtual-text suffix in normal mode (cached per line, hidden in insert
+mode and while full blame is active), and `:NVFGitBlame` (`<leader>gb`) overlays
+compact author/date/summary blame text on every line.
 `:NVFGitChanges` (`<leader>gc`) lists every changed/untracked file in the
 quickfix list, and `[g`/`]g` jump between changed lines. The explorer also
 highlights changed files. Without git these commands are safe no-ops, so the
@@ -170,7 +173,7 @@ Run in a pristine ubuntu-base-22.04.5 rootfs (see §8 for why proot):
 | T14 | no hardcoded `/home` paths in config/launcher |
 | T15 | icons: Symbols Nerd Font + fontconfig fallback installed; explorer uses nerd glyphs |
 | T16 | batch-open many files from explorer in tabs (mark+`<leader>tm`, visual+`<C-t>`) |
-| T17 | Git Lens: blame text, change signs, changed-file quickfix, `[g`/`]g` (fake-git stub) |
+| T17 | Git Lens: auto cursor-line blame, blame text, signs, quickfix, `[g`/`]g` (fake-git stub) |
 | T18 | completion: LSP/snippet/buffer sources, mappings, live buffer suggestion |
 | T19 | search results: Telescope + quickfix/location `<C-t>` opens tabs |
 | T20 | filtered grep: include/exclude globs produce the right quickfix matches |

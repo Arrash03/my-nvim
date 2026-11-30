@@ -7,6 +7,8 @@
     * signcolumn marks for added / modified / deleted lines in the current
       buffer (both staged and unstaged), refreshed on entry and after :w
     * inline blame virtual text (`:NVFGitBlame`), parsed from `git blame`
+    * automatic current-line blame (short sha, author, date, commit summary)
+      shown as virtual text in normal mode, without pressing any key
     * a quickfix list of every changed/untracked file (`:NVFGitChanges`)
     * [g / ]g to jump between changed lines in the current buffer
 
@@ -16,8 +18,12 @@
 local M = {}
 
 local ns = vim.api.nvim_create_namespace('forge_git')
-local changed = {}   -- bufnr -> { [lnum] = 'add'|'delete' }
-local gens = {}      -- bufnr -> refresh generation (discard stale callbacks)
+local cur_ns = vim.api.nvim_create_namespace('forge_git_line')
+local changed = {}    -- bufnr -> { [lnum] = 'add'|'delete' }
+local gens = {}       -- bufnr -> refresh generation (discard stale callbacks)
+local line_cache = {} -- bufnr -> { [lnum] = label }
+local cur_seq = {}    -- bufnr -> current-line blame generation
+local cur_timer = nil
 
 local function available()
   return vim.fn.executable('git') == 1
@@ -80,7 +86,7 @@ local function parse_blame(text)
   for line in (text or ''):gmatch('([^\n]*)\n') do
     local sha, _, final = line:match('^(%x+) (%d+) (%d+)')
     if sha then
-      cur = { lnum = tonumber(final) }
+      cur = { lnum = tonumber(final), sha = sha }
     elseif cur and line:sub(1, 7) == 'author ' then
       cur.author = line:sub(8)
     elseif cur and line:sub(1, 12) == 'author-time ' then
@@ -111,10 +117,99 @@ local function relative_date(ts)
   return math.floor(diff / 31536000) .. 'y ago'
 end
 
-local function blame_label(info)
-  return truncate(info.author or '?', 14) .. ' · '
+local function blame_label(info, include_sha)
+  local label = truncate(info.author or '?', 14) .. ' · '
     .. relative_date(info.time) .. ' · '
     .. truncate(info.summary or '', 28)
+  if include_sha and info.sha then
+    label = info.sha:sub(1, 7) .. ' ' .. label
+  end
+  return label
+end
+
+-- Current-line blame --------------------------------------------------------
+-- A separate namespace keeps this independent from the full-buffer blame
+-- toggle.  It is debounced by the autocommands at the bottom of the file.
+local function clear_current(buf)
+  if buf and vim.api.nvim_buf_is_valid(buf) then
+    pcall(vim.api.nvim_buf_clear_namespace, buf, cur_ns, 0, -1)
+  end
+end
+
+local function set_current(buf, lnum, label)
+  if not vim.api.nvim_buf_is_valid(buf) then return end
+  clear_current(buf)
+  pcall(vim.api.nvim_buf_set_extmark, buf, cur_ns, lnum - 1, 0, {
+    virt_text = { { '  ' .. label, 'ForgeGitBlame' } },
+    virt_text_pos = 'eol',
+    priority = 20,
+  })
+end
+
+-- Show author / commit message for the line under the cursor in normal mode.
+function M.current_line(buf)
+  buf = buf or vim.api.nvim_get_current_buf()
+  if not vim.api.nvim_buf_is_valid(buf) then return end
+
+  if not available() or vim.bo[buf].buftype ~= '' or vim.b[buf].nvf_git_blame then
+    clear_current(buf)
+    return
+  end
+  local path = vim.api.nvim_buf_get_name(buf)
+  if path == '' then
+    clear_current(buf)
+    return
+  end
+
+  local win = vim.api.nvim_get_current_win()
+  if vim.api.nvim_win_get_buf(win) ~= buf then return end
+  local lnum = vim.api.nvim_win_get_cursor(win)[1]
+
+  local cache = line_cache[buf] or {}
+  if cache[lnum] then
+    set_current(buf, lnum, cache[lnum])
+    return
+  end
+
+  local rel = vim.fn.fnamemodify(path, ':t')
+  local cwd = vim.fn.fnamemodify(path, ':h')
+  local seq = (cur_seq[buf] or 0) + 1
+  cur_seq[buf] = seq
+
+  run({ 'blame', '--line-porcelain', '-L', lnum .. ',' .. lnum, '--', rel },
+    cwd, function(text)
+      if not vim.api.nvim_buf_is_valid(buf) or cur_seq[buf] ~= seq then return end
+      local info = parse_blame(text or {})[lnum]
+      if not info then
+        clear_current(buf)
+        return
+      end
+      local label = blame_label(info, true)
+      line_cache[buf] = line_cache[buf] or {}
+      line_cache[buf][lnum] = label
+
+      -- The cursor may have moved while git was running.
+      local curwin = vim.api.nvim_get_current_win()
+      if vim.api.nvim_win_get_buf(curwin) ~= buf
+        or vim.api.nvim_win_get_cursor(curwin)[1] ~= lnum then return end
+      set_current(buf, lnum, label)
+    end)
+end
+
+function M.clear_current_line(buf)
+  buf = buf or vim.api.nvim_get_current_buf()
+  cur_seq[buf] = (cur_seq[buf] or 0) + 1
+  clear_current(buf)
+end
+
+local function schedule_current_line()
+  if cur_timer then
+    pcall(vim.api.nvim_del_timer, cur_timer)
+  end
+  cur_timer = vim.defer_fn(function()
+    cur_timer = nil
+    M.current_line()
+  end, 120)
 end
 
 -- Refresh signs (and blame, if enabled) for one buffer ---------------------
@@ -124,6 +219,9 @@ function M.refresh(buf)
   local gen = (gens[buf] or 0) + 1
   gens[buf] = gen
   pcall(vim.api.nvim_buf_clear_namespace, buf, ns, 0, -1)
+  clear_current(buf)
+  line_cache[buf] = nil
+  cur_seq[buf] = (cur_seq[buf] or 0) + 1
   changed[buf] = {}
 
   if not available() or vim.bo[buf].buftype ~= '' then return end
@@ -177,6 +275,7 @@ function M.toggle_blame(buf)
   end
   vim.b[buf].nvf_git_blame = not vim.b[buf].nvf_git_blame
   M.refresh(buf)
+  schedule_current_line()
   vim.notify('Git blame ' .. (vim.b[buf].nvf_git_blame and 'on' or 'off'),
     vim.log.levels.INFO)
 end
@@ -255,8 +354,17 @@ end
 function M.state(buf)
   buf = buf or vim.api.nvim_get_current_buf()
   local marks = vim.api.nvim_buf_get_extmarks(buf, ns, 0, -1, {})
+  local line_marks = vim.api.nvim_buf_get_extmarks(buf, cur_ns, 0, -1, {})
   local signs_n, blame_n = 0, 0
   local sample = ''
+  local line_sample = ''
+  if line_marks[1] then
+    local ok, details = pcall(vim.api.nvim_buf_get_extmark_by_id, buf, cur_ns,
+      line_marks[1][1], { details = true })
+    if ok and details[3] and details[3].virt_text then
+      line_sample = details[3].virt_text[1] and details[3].virt_text[1][1] or ''
+    end
+  end
   for _, m in ipairs(marks) do
     local ok, details = pcall(vim.api.nvim_buf_get_extmark_by_id, buf, ns, m[1],
       { details = true })
@@ -275,6 +383,8 @@ function M.state(buf)
     changed = changed[buf] or {},
     signs = signs_n,
     blame = blame_n,
+    line_blame = #line_marks,
+    line_sample = line_sample,
     sample = sample,
   }
 end
@@ -291,7 +401,22 @@ vim.api.nvim_create_user_command('NVFGitRefresh', function() M.refresh(0) end,
 local augroup = vim.api.nvim_create_augroup('ForgeGit', { clear = true })
 vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost' }, {
   group = augroup,
-  callback = function(ev) M.refresh(ev.buf) end,
+  callback = function(ev)
+    M.refresh(ev.buf)
+    schedule_current_line()
+  end,
+})
+
+-- In normal mode, show blame for the line under the cursor without a keymap.
+vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorHold' }, {
+  group = augroup,
+  callback = function(ev)
+    if vim.bo[ev.buf].buftype == '' then schedule_current_line() end
+  end,
+})
+vim.api.nvim_create_autocmd({ 'InsertEnter', 'BufLeave' }, {
+  group = augroup,
+  callback = function(ev) M.clear_current_line(ev.buf) end,
 })
 
 return M

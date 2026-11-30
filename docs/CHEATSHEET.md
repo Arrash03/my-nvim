@@ -127,8 +127,13 @@ Git Lens / blame (optional: needs `git` on PATH; no-op without it):
 | `<leader>gc` / `:NVFGitChanges` | n / — | list all changed/untracked files in quickfix |
 | `<leader>gb` / `:NVFGitBlame` | n / — | toggle inline blame on current buffer |
 | `<leader>gR` / `:NVFGitRefresh` | n / — | refresh change signs + blame |
+| cursor on a line | n | automatic current-line blame (sha, author, date, message) |
 | `[g` / `]g` | n | previous / next changed line in current file |
 | `+` / `-` signcolumn marks | — | added / deleted lines (staged + unstaged) |
+
+Current-line blame needs no keymap: in normal mode the line under the cursor
+gets a virtual-text suffix with the short SHA, author, relative date and commit
+summary. It is suppressed while full-buffer blame (`<leader>gb`) is on.
 
 The explorer also highlights modified files when git is available. Git is not
 bundled; the editor stays fully offline and works without it.

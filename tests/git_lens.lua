@@ -25,11 +25,30 @@ check('added lines marked',
   s.changed[2] == 'add' and s.changed[4] == 'add',
   tostring(s.changed[2]) .. ',' .. tostring(s.changed[4]))
 
+-- Cursor-line blame appears automatically in normal mode (no keymap).
+vim.api.nvim_win_set_cursor(0, { 2, 0 })
+vim.wait(5000, function() return git.state().line_blame >= 1 end, 100)
+s = git.state()
+check('auto current-line blame shown', s.line_blame == 1, s.line_blame)
+check('auto blame shows short sha',
+  s.line_sample:find('1111111', 1, true) ~= nil, s.line_sample)
+check('auto blame shows author',
+  s.line_sample:find('Alice', 1, true) ~= nil, s.line_sample)
+check('auto blame shows commit message',
+  s.line_sample:find('initial commit', 1, true) ~= nil, s.line_sample)
+
 vim.cmd('NVFGitBlame')
 vim.wait(5000, function() return git.state().blame >= 4 end, 100)
 s = git.state()
 check('inline blame virtual text placed', s.blame >= 4, s.blame)
 check('blame shows author', s.sample:find('Alice', 1, true) ~= nil, s.sample)
+check('current-line overlay hidden while full blame is on',
+  s.line_blame == 0, s.line_blame)
+
+vim.cmd('NVFGitBlame')  -- turn full-buffer blame back off
+vim.wait(5000, function() return git.state().line_blame >= 1 end, 100)
+check('current-line overlay returns after full blame off',
+  git.state().line_blame == 1, git.state().line_blame)
 
 vim.cmd('NVFGitChanges')
 vim.wait(3000, function() return vim.fn.getqflist({ size = 0 }).size == 2 end, 100)

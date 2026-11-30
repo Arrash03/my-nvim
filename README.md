@@ -197,6 +197,10 @@ it. When `git` is on `PATH`, nvim-forge adds VS Code–style Git Lens helpers:
   file, covering both staged and unstaged changes. Modified lines show both a
   `-` on the old line and a `+` on the new one. Marks refresh when you enter a
   file and after `:w`.
+- **Current-line blame** appears automatically in normal mode: put the cursor
+  on a line and its `short-sha · author · date · commit summary` shows as
+  virtual text at the end of that line. No keymap is needed; it updates as you
+  move and hides in insert mode.
 - Inline blame: `<leader>gb` (or `:NVFGitBlame`) toggles compact
   `author · date · commit summary` text at the end of every line.
 - Changed files: `<leader>gc` (or `:NVFGitChanges`) opens a quickfix list of

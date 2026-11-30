@@ -1,7 +1,7 @@
 # nvim-forge offline test report
 
-- Package: `nvim-forge_1.0.0_amd64.deb` (289M, installed 1208820 KiB)
-- Built: 2026-11-25 17:11:27 UTC
+- Package: `nvim-forge_1.0.0_amd64.deb` (289M, installed 1208824 KiB)
+- Built: 2026-11-30 12:30:06 UTC
 - Target: Ubuntu 22.04 (amd64), glibc baseline 2.35 (Ubuntu 22.04)
 - Environment: proot 5.4.0 sandbox on a pristine ubuntu-base-22.04.5
   rootfs (used instead of Docker/Podman: neither is available on the
@@ -10,7 +10,7 @@
 
 | ID | Check | Result |
 |----|-------|--------|
-| T01 | SHA256SUMS verified; metadata ok (sha256=043ae3b4ca1fbb7f…) | PASS |
+| T01 | SHA256SUMS verified; metadata ok (sha256=64e91f2e733048ef…) | PASS |
 | T02 | clean dpkg -i install; system /usr/bin/nvim untouched | PASS |
 | T03 | nvim-forge --version -> NVIM v0.12.6 | PASS |
 | T04 | headless startup: theme, options, plugins, LSP config, exes | PASS |
@@ -26,7 +26,7 @@
 | T14 | no hardcoded /home paths in config or launcher | PASS |
 | T15 | icons: Symbols Nerd Font (2 faces) + fontconfig fallback; explorer uses nerd glyphs | PASS |
 | T16 | batch tabs from explorer: mark+<leader>tm and visual+<C-t> | PASS |
-| T17 | Git Lens: inline blame, change signs, changed-file list, line jumps | PASS |
+| T17 | Git Lens: auto cursor-line blame, signs, changes, line jumps | PASS |
 | T18 | completion: LSP+snippet+buffer sources, mappings, live buffer suggestion | PASS |
 | T19 | search: Telescope <C-t> + quickfix/location-list <C-t> open in new tabs | PASS |
 | T20 | grep filters: include/exclude globs select the right files | PASS |
@@ -34,7 +34,7 @@
 | T22 | command mode: <Tab> popup lists commands/files; NVF commands offered | PASS |
 | T23 | dpkg -r removes bundle + launcher; system nvim and user state kept | PASS |
 
-- Package SHA-256: `043ae3b4ca1fbb7f903fc3bf8df4e00021c3d36daf822cedaa41359ab772af43`
+- Package SHA-256: `64e91f2e733048ef48c0af3d0e99a0a328ea54e2f4c0c47e3860abd6faaced61`
 
 ## Versions under test
 

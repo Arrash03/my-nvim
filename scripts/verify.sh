@@ -21,7 +21,7 @@
 #   T14  no hardcoded home paths in config/launcher
 #   T15  icon support: Symbols Nerd Font + fontconfig fallback rule
 #   T16  batch-open many files from the explorer, one tab each (marks + visual)
-#   T17  Git Lens: inline blame + uncommitted files (offline fake-git stub)
+#   T17  Git Lens: auto current-line blame, inline blame, changes (fake git)
 #   T18  completion: LSP/buffer/snippet sources, mappings, real buffer suggestion
 #   T19  search results open in another tab (Telescope + quickfix/location list)
 #   T20  filtered grep: include/exclude globs on the offline grep fallback
@@ -311,7 +311,7 @@ sroot /usr/bin/env PATH="/nvf-build/tests/fake-git:/usr/bin:/bin" \
   /usr/bin/nvim-forge --headless --cmd 'set nomore' \
   "$WORK/gitrepo/src/main.c" -c 'luafile /nvf-build/tests/git_lens.lua'
 if [[ $RC -eq 0 ]] && have NVF-GIT-OK && ! have NVF-GIT-FAIL; then
-  row PASS T17 "Git Lens: inline blame, change signs, changed-file list, line jumps"
+  row PASS T17 "Git Lens: auto cursor-line blame, signs, changes, line jumps"
 else
   row FAIL T17 "Git Lens / blame" "rc=$RC ${OUT//$'\n'/ }"
 fi
