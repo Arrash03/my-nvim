@@ -1,7 +1,7 @@
 name: Build & Deploy .deb
 
 # Every push to master rebuilds the offline Neovim distribution from the
-# pinned manifest, runs the full 23-check acceptance suite inside the
+# pinned manifest, runs the full 24-check acceptance suite inside the
 # Ubuntu 22.04 proot sandbox, and re-publishes the .deb as a rolling
 # "continuous" GitHub Release (plus a build artifact for the run).
 #

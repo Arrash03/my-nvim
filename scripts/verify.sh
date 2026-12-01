@@ -27,7 +27,8 @@
 #   T20  filtered grep: include/exclude globs on the offline grep fallback
 #   T21  indentation: literal tabs by default; Python/Lua/Markdown keep spaces
 #   T22  command-line suggestions: Tab popup for :commands and file names
-#   T23  clean removal via dpkg -r (system Neovim + user state kept)
+#   T23  final newline: don't add one to files that lacked it; keep normal EOL
+#   T24  clean removal via dpkg -r (system Neovim + user state kept)
 #
 # Writes dist/TEST-REPORT.md.  Exit code = number of failed checks.
 # ---------------------------------------------------------------------------
@@ -362,7 +363,16 @@ else
   row FAIL T22 "command-line suggestions" "rc=$RC ${OUT//$'\n'/ }"
 fi
 
-# ------------------------------------------------------ T23 clean removal
+# --------------------------------------- T23 final-newline policy
+sroot /usr/bin/nvim-forge --headless --cmd 'set nomore' \
+  "$WORK/indent.txt" -c 'luafile /nvf-build/tests/eol.lua'
+if [[ $RC -eq 0 ]] && have NVF-EOL-OK && ! have NVF-EOL-FAIL; then
+  row PASS T23 "final newline preserved (no EOL added to files without one)"
+else
+  row FAIL T23 "final-newline policy" "rc=$RC ${OUT//$'\n'/ }"
+fi
+
+# ------------------------------------------------------ T24 clean removal
 sroot /bin/bash -c 'dpkg -r nvim-forge </dev/null'
 rm_rc=$RC; rm_out=$OUT
 sroot /bin/bash -c '
@@ -373,9 +383,9 @@ sroot /bin/bash -c '
   [ -d /home/tester/.local/state/nvim-forge ] && echo user-state-kept'
 if [[ $rm_rc -eq 0 ]] && have opt-gone && have launcher-gone \
    && have "$SYS_MD5" && have user-state-kept; then
-  row PASS T23 "dpkg -r removes bundle + launcher; system nvim and user state kept"
+  row PASS T24 "dpkg -r removes bundle + launcher; system nvim and user state kept"
 else
-  row FAIL T23 "clean removal" "rc=$rm_rc ${OUT//$'\n'/ }"
+  row FAIL T24 "clean removal" "rc=$rm_rc ${OUT//$'\n'/ }"
 fi
 
 # --------------------------------------------------------------- report

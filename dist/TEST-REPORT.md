@@ -1,16 +1,16 @@
 # nvim-forge offline test report
 
 - Package: `nvim-forge_1.0.0_amd64.deb` (289M, installed 1208824 KiB)
-- Built: 2026-11-30 12:30:06 UTC
+- Built: 2026-12-01 10:20:57 UTC
 - Target: Ubuntu 22.04 (amd64), glibc baseline 2.35 (Ubuntu 22.04)
 - Environment: proot 5.4.0 sandbox on a pristine ubuntu-base-22.04.5
   rootfs (used instead of Docker/Podman: neither is available on the
   build host and unprivileged user namespaces are blocked by AppArmor).
-- Result: **23 passed, 0 failed**
+- Result: **24 passed, 0 failed**
 
 | ID | Check | Result |
 |----|-------|--------|
-| T01 | SHA256SUMS verified; metadata ok (sha256=64e91f2e733048ef…) | PASS |
+| T01 | SHA256SUMS verified; metadata ok (sha256=bd2e87ffc4d49198…) | PASS |
 | T02 | clean dpkg -i install; system /usr/bin/nvim untouched | PASS |
 | T03 | nvim-forge --version -> NVIM v0.12.6 | PASS |
 | T04 | headless startup: theme, options, plugins, LSP config, exes | PASS |
@@ -32,9 +32,10 @@
 | T20 | grep filters: include/exclude globs select the right files | PASS |
 | T21 | indent: literal tabs by default; Python/Lua/Markdown keep spaces | PASS |
 | T22 | command mode: <Tab> popup lists commands/files; NVF commands offered | PASS |
-| T23 | dpkg -r removes bundle + launcher; system nvim and user state kept | PASS |
+| T23 | final newline preserved (no EOL added to files without one) | PASS |
+| T24 | dpkg -r removes bundle + launcher; system nvim and user state kept | PASS |
 
-- Package SHA-256: `64e91f2e733048ef48c0af3d0e99a0a328ea54e2f4c0c47e3860abd6faaced61`
+- Package SHA-256: `bd2e87ffc4d4919895bc3099cd2a9a80ae825e45888bd549ab27ac13e7f36dd3`
 
 ## Versions under test
 

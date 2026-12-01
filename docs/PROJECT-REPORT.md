@@ -93,6 +93,10 @@ tab. Only explicit exceptions opt into spaces: Python
 (2 spaces, plus prose wrapping). Acceptance T21 presses Tab in the default
 case and in every exception and checks the resulting character.
 
+`fixendofline` is disabled globally, so writing a file that lacked a final
+newline does not silently add one; files that already end with a newline keep
+it. Acceptance T23 edits both kinds of file and checks the exact bytes written.
+
 Optional Git Lens works without bundling git: when a `git` executable is on
 `PATH`, added/deleted lines get signcolumn marks (staged + unstaged), the
 cursor line automatically gets a debounced `short-sha · author · date · commit
@@ -144,7 +148,7 @@ Individual steps: `fetch.sh` (download+verify pins) → `sandbox.sh`
 (prepare Ubuntu 22.04 proot rootfses) → `build-parsers.sh` (compile
 grammars inside the 22.04 sandbox) → `stage.sh` (assemble /opt tree) →
 `check-elf.sh` (ldd + glibc ceilings) → `build-deb.sh` → `verify.sh`
-(23-check offline acceptance suite, writes `dist/TEST-REPORT.md`).
+(24-check offline acceptance suite, writes `dist/TEST-REPORT.md`).
 
 The version is read from `manifest/pins-locked.json` (`version`, default
 `1.0.0`) and can be overridden with `NVF_VERSION`, e.g.
@@ -154,7 +158,7 @@ input and also triggers on `v<version>` tags. Explicit versions publish both
 the rolling `continuous` release and a `v<version>` release; ordinary master
 pushes only refresh `continuous`.
 
-## 6. Test results — 23/23 PASS
+## 6. Test results — 24/24 PASS
 
 Run in a pristine ubuntu-base-22.04.5 rootfs (see §8 for why proot):
 
@@ -179,7 +183,8 @@ Run in a pristine ubuntu-base-22.04.5 rootfs (see §8 for why proot):
 | T20 | filtered grep: include/exclude globs produce the right quickfix matches |
 | T21 | indentation: literal tabs by default; Python/Lua/Markdown keep spaces |
 | T22 | command mode: `<Tab>` popup with command/file suggestions |
-| T23 | `dpkg -r` removes bundle+launcher; system nvim and user state kept |
+| T23 | final newline preserved (no newline added to files that lacked one) |
+| T24 | `dpkg -r` removes bundle+launcher; system nvim and user state kept |
 
 ELF audit ceilings: max `GLIBC_2.34`, max `GLIBCXX_3.4.21` — inside the
 Ubuntu 22.04 baseline (2.35 / 3.4.30). glibc/libstdc++ are never bundled;

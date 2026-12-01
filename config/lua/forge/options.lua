@@ -68,6 +68,10 @@ o.wildignore = {
 o.fileencoding = 'utf-8'
 o.backup = false            -- undo covers the backup use-case
 o.writebackup = false
+-- Don't invent a final newline when writing a file that didn't have one.
+-- 'endofline' stays on for new/regular files, so normal files keep their
+-- final newline; only the automatic "fix" on write is disabled.
+o.fixendofline = false
 
 -- Windows ------------------------------------------------------------------
 o.pumheight = 12             -- cap the completion menu height

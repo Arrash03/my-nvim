@@ -209,6 +209,8 @@ Auto behaviour (no keys needed):
   columns), including C/C++/Rust/CMake and files with no detected filetype.
   Exceptions that use spaces: Python = 4, Lua = 2, Markdown = 2 (with
   prose-friendly defaults). Smart indent is enabled everywhere.
+- Saving never invents a final newline: a file that had none keeps none; normal
+  files with a trailing newline keep it.
 - In **command mode** (`:`), type a partial command/file name and press `Tab`:
   a popup lists all matches. Press `Tab` again (or `Shift-Tab`) to cycle through
   them; `Enter` runs the completed command.

@@ -109,6 +109,12 @@ C, C++, Rust, and CMake without any extra setup. Only explicit exceptions opt
 into spaces: Python uses **4 spaces**, Lua uses **2 spaces**, and Markdown uses
 2 spaces with prose-friendly wrapping.
 
+### File endings
+
+nvim-forge does **not** add a final newline to a file that did not have one.
+`fixendofline` is disabled, so editing and saving a no-newline file preserves
+that exact state. Files that already end with a newline keep it as usual.
+
 ### File explorer
 
 The sidebar opens automatically at startup (like VS Code) showing only the
@@ -351,7 +357,7 @@ a clean Ubuntu 24.04 runner:
 4. restores the checksum-pinned download cache (keyed on
    `manifest/pins-locked.json`),
 5. runs `scripts/build-all.sh` (fetch + verify pins → 22.04 sandbox →
-   Tree-sitter parsers → stage → ELF audit → .deb → 23-check suite),
+   Tree-sitter parsers → stage → ELF audit → .deb → 24-check suite),
 6. uploads the .deb / SHA256SUMS / TEST-REPORT.md as run artifacts (named with
    the resolved version), and
 7. re-publishes them on the rolling **`continuous`** prerelease (the tag and
