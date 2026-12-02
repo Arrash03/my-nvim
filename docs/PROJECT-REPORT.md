@@ -65,8 +65,9 @@ User state goes to `~/.local/state/nvim-forge`, `~/.cache/nvim-forge`,
 `~/.local/share/nvim-forge` — the bundle is read-only at runtime.
 
 Tabs work like editor groups: `nvim-forge -p f1 f2 f3` opens several files as
-tabs, `<C-t>` in the explorer or a Telescope picker opens a selected file or
-text match in a new tab. Because `rg` is deliberately not bundled, `<leader>fg`
+tabs, `<leader>ff` opens the chosen file in a new tab, and `<C-t>` does the
+same in the explorer or other Telescope pickers. Because `rg` is deliberately
+not bundled, `<leader>fg`
 falls back to `grep(1)` + quickfix; `<C-t>` is therefore also mapped in
 quickfix/location-list buffers (including Git changes, diagnostics and LSP
 reference lists) so the offline search path has the same behavior.
@@ -179,7 +180,7 @@ Run in a pristine ubuntu-base-22.04.5 rootfs (see §8 for why proot):
 | T16 | batch-open many files from explorer in tabs (mark+`<leader>tm`, visual+`<C-t>`) |
 | T17 | Git Lens: auto cursor-line blame, blame text, signs, quickfix, `[g`/`]g` (fake-git stub) |
 | T18 | completion: LSP/snippet/buffer sources, mappings, live buffer suggestion |
-| T19 | search results: Telescope + quickfix/location `<C-t>` opens tabs |
+| T19 | search results open tabs: `<leader>ff` Enter + quickfix/location `<C-t>` |
 | T20 | filtered grep: include/exclude globs produce the right quickfix matches |
 | T21 | indentation: literal tabs by default; Python/Lua/Markdown keep spaces |
 | T22 | command mode: `<Tab>` popup with command/file suggestions |

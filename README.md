@@ -80,7 +80,7 @@ particular home directory, and no root privileges are required to run it.
 | `<leader>e`     | toggle file explorer sidebar (nvim-tree)     |
 | `<leader>E`     | reveal current file in the explorer          |
 | `<leader>d`     | show diagnostic details as a float           |
-| `<leader>ff`    | find files (Telescope)                       |
+| `<leader>ff`    | find files, open the choice in a new tab     |
 | `<leader>fg`    | live grep                                    |
 | `<leader>fG`    | grep with include/exclude file filters       |
 | `<leader>gc`    | Git: list changed/untracked files            |
@@ -153,8 +153,10 @@ you have two or more tabs.
 - From the explorer: put the cursor on a file and press `<C-t>` for one file,
   or mark several files with `m` and press `<leader>tm` (or visually select
   them and press `<C-t>`) to open each in a tab in one go.
-- From a Telescope picker (`<leader>ff`, `<leader>fg` with `rg`, `<leader>fb`,
-  …): select a file or text match and press `<C-t>` to open it in a new tab;
+- `<leader>ff`: type a name, then press `Enter` (or `<C-t>`) to open the
+  selected file in a new tab. `<C-v>`/`<C-x>` open a split instead.
+- From other Telescope pickers (`<leader>fg` with `rg`, `<leader>fb`, …):
+  select a file or text match and press `<C-t>` to open it in a new tab;
   `<C-v>`/`<C-x>` open splits instead.
 - Text search without `rg` uses a quickfix list (`<leader>fg`). Put the cursor
   on a match and press `<C-t>` to open that file at the matching line in a new

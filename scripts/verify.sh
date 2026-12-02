@@ -23,7 +23,7 @@
 #   T16  batch-open many files from the explorer, one tab each (marks + visual)
 #   T17  Git Lens: auto current-line blame, inline blame, changes (fake git)
 #   T18  completion: LSP/buffer/snippet sources, mappings, real buffer suggestion
-#   T19  search results open in another tab (Telescope + quickfix/location list)
+#   T19  search results open in another tab (<leader>ff Enter + quickfix/location <C-t>)
 #   T20  filtered grep: include/exclude globs on the offline grep fallback
 #   T21  indentation: literal tabs by default; Python/Lua/Markdown keep spaces
 #   T22  command-line suggestions: Tab popup for :commands and file names
@@ -331,7 +331,7 @@ fi
 sroot /usr/bin/nvim-forge --headless --cmd 'set nomore' \
   "$WORK/search-tabs.txt" -c 'luafile /nvf-build/tests/search_tabs.lua'
 if [[ $RC -eq 0 ]] && have NVF-SEARCH-TABS-OK && ! have NVF-SEARCH-TABS-FAIL; then
-  row PASS T19 "search: Telescope <C-t> + quickfix/location-list <C-t> open in new tabs"
+  row PASS T19 "search: <leader>ff Enter + quickfix/location-list <C-t> open new tabs"
 else
   row FAIL T19 "search results in tabs" "rc=$RC ${OUT//$'\n'/ }"
 fi

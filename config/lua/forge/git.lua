@@ -37,7 +37,9 @@ local function run(args, cwd, cb)
   local cmd = vim.list_extend({ 'git' }, args)
   vim.system(cmd, { cwd = cwd, text = true }, function(res)
     vim.schedule(function()
-      cb(res.code == 0 and (res.stdout or '') or nil)
+      local out = res.stdout
+      if out == vim.NIL or type(out) ~= 'string' then out = '' end
+      cb(res.code == 0 and out or nil)
     end)
   end)
 end
@@ -82,6 +84,7 @@ end
 
 -- `git blame --line-porcelain` parser --------------------------------------
 local function parse_blame(text)
+  if type(text) ~= 'string' then text = '' end
   local blame, cur = {}, nil
   for line in (text or ''):gmatch('([^\n]*)\n') do
     local sha, _, final = line:match('^(%x+) (%d+) (%d+)')
@@ -179,7 +182,7 @@ function M.current_line(buf)
   run({ 'blame', '--line-porcelain', '-L', lnum .. ',' .. lnum, '--', rel },
     cwd, function(text)
       if not vim.api.nvim_buf_is_valid(buf) or cur_seq[buf] ~= seq then return end
-      local info = parse_blame(text or {})[lnum]
+      local info = parse_blame(text)[lnum]
       if not info then
         clear_current(buf)
         return

@@ -4,12 +4,13 @@
   `find` ships with every normal Linux userland, so find_files works on a
   bare system.  live_grep prefers ripgrep when present; on systems without
   rg we fall back to grep(1) and populate the quickfix list, so the
-  mapping never silently breaks.  In both cases <C-t> opens the selected
-  result in a new tab: Telescope uses its own action, quickfix/location
-  lists use forge.picker.open_entry_in_tab().
+  mapping never silently breaks.  `<leader>ff` opens the selected file in a
+  new tab; <C-t> does the same in every picker.  quickfix/location lists use
+  forge.picker.open_entry_in_tab().
 ]]
 
 local actions = require('telescope.actions')
+local M = {}
 
 require('telescope').setup({
   defaults = {
@@ -40,7 +41,6 @@ require('telescope').setup({
   pickers = {
     find_files = {
       hidden = false,          -- respect .gitignore semantics by default
-      no_ignore = false,
     },
     buffers = {
       sort_mru = true,
@@ -52,7 +52,44 @@ require('telescope').setup({
 local map = vim.keymap.set
 local builtin = require('telescope.builtin')
 
-map('n', '<leader>ff', builtin.find_files, { desc = 'Find files' })
+-- `<leader>ff` opens the selected file in a new tab.  `<C-v>` / `<C-x>` still
+-- open splits if that is what you want, and `<C-t>` remains as an explicit
+-- alias for the tab action.  Telescope normally layers its defaults on top of
+-- attach_mappings, so install the configured + built-in mappings ourselves and
+-- only then override <CR>; returning false stops Telescope from re-applying
+-- the defaults over the override.
+function M.find_files_in_tab(opts)
+  local defaults = require('telescope.mappings').default_mappings
+  local configured = require('telescope.config').values.mappings or {}
+  builtin.find_files(vim.tbl_deep_extend('force', opts or {}, {
+    attach_mappings = function(_, picker_map)
+      local seen = {}
+      local function apply(mode, key, action)
+        local id = mode .. '\0' ..
+          vim.api.nvim_replace_termcodes(key, true, true, true)
+        if not seen[id] then
+          seen[id] = true
+          local opts = type(action) == 'table' and action.opts
+            and vim.deepcopy(action.opts) or nil
+          picker_map(mode, key, action, opts)
+        end
+      end
+      for mode, keys in pairs(configured) do
+        for key, action in pairs(keys) do apply(mode, key, action) end
+      end
+      for mode, keys in pairs(defaults) do
+        for key, action in pairs(keys) do apply(mode, key, action) end
+      end
+      -- Force the override even though the defaults above already mapped <CR>.
+      picker_map('i', '<CR>', actions.select_tab)
+      picker_map('n', '<CR>', actions.select_tab)
+      return false
+    end,
+  }))
+end
+
+map('n', '<leader>ff', M.find_files_in_tab,
+  { desc = 'Find files (open in a new tab)' })
 map('n', '<leader>fb', builtin.buffers, { desc = 'Buffers' })
 map('n', '<leader>fh', builtin.help_tags, { desc = 'Help tags' })
 map('n', '<leader>fo', builtin.oldfiles, { desc = 'Recent files' })
@@ -61,8 +98,6 @@ map('n', '<leader>fs', builtin.lsp_document_symbols, { desc = 'Document symbols'
 map('n', '<leader>fr', builtin.resume, { desc = 'Resume picker' })
 
 -- Grep: ripgrep when available, grep(1)+quickfix fallback otherwise. --------
-local M = {}
-
 local function split_globs(value)
   local globs = {}
   for _, item in ipairs(vim.split(value or '', ',',

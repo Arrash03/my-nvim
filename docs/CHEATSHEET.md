@@ -76,7 +76,7 @@ Extras that work without keymaps:
 
 | Keys | Mode | Action |
 |---|---|---|
-| `<leader>ff` | n | find files (Telescope, current dir) |
+| `<leader>ff` | n | find files (Telescope, current dir); Enter opens a new tab |
 | `<leader>fo` | n | recent files |
 | `<leader>fb` | n | open buffers (MRU sorted) |
 | `<leader>fg` | n | live grep (ripgrep; falls back to grep → quickfix) |
