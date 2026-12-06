@@ -5,7 +5,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 # NVF_VERSION wins over the manifest so CI can build a caller-supplied version
 # (workflow_dispatch input or a `v<version>` git tag).
 VERSION=${NVF_VERSION:-$(jqv '.version // empty')}
-VERSION=${VERSION:-1.0.0}
+VERSION=${VERSION:-1.0.1}
 
 DEBIAN="$STAGE_DIR/root/DEBIAN"
 mkdir -p "$DEBIAN"

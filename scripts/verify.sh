@@ -35,7 +35,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 VERSION=$(jqv '.version // empty')
-[[ -n "$VERSION" ]] || VERSION=1.0.0
+[[ -n "$VERSION" ]] || VERSION=1.0.1
 DEB="$DIST_DIR/nvim-forge_${VERSION}_amd64.deb"
 REPORT="$DIST_DIR/TEST-REPORT.md"
 T="$ROOTFS_TEST"

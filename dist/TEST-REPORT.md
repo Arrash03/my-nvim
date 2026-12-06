@@ -1,7 +1,7 @@
 # nvim-forge offline test report
 
-- Package: `nvim-forge_1.0.0_amd64.deb` (289M, installed 1208832 KiB)
-- Built: 2026-12-02 15:06:24 UTC
+- Package: `nvim-forge_1.0.1_amd64.deb` (289M, installed 1208832 KiB)
+- Built: 2026-12-06 14:30:03 UTC
 - Target: Ubuntu 22.04 (amd64), glibc baseline 2.35 (Ubuntu 22.04)
 - Environment: proot 5.4.0 sandbox on a pristine ubuntu-base-22.04.5
   rootfs (used instead of Docker/Podman: neither is available on the
@@ -10,7 +10,7 @@
 
 | ID | Check | Result |
 |----|-------|--------|
-| T01 | SHA256SUMS verified; metadata ok (sha256=0297927d7cd90bde…) | PASS |
+| T01 | SHA256SUMS verified; metadata ok (sha256=5923d26ef998e857…) | PASS |
 | T02 | clean dpkg -i install; system /usr/bin/nvim untouched | PASS |
 | T03 | nvim-forge --version -> NVIM v0.12.6 | PASS |
 | T04 | headless startup: theme, options, plugins, LSP config, exes | PASS |
@@ -35,7 +35,7 @@
 | T23 | final newline preserved (no EOL added to files without one) | PASS |
 | T24 | dpkg -r removes bundle + launcher; system nvim and user state kept | PASS |
 
-- Package SHA-256: `0297927d7cd90bde031e8ea8e377d932d12ef39a9ed3ddf04316ad05f397e3a3`
+- Package SHA-256: `5923d26ef998e857937205e8245beb7d2b5e9bd8656d7485212c3cc9ab006859`
 
 ## Versions under test
 

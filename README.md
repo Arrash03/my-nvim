@@ -34,7 +34,7 @@ commits listed in `manifest/pins.json` / `manifest/pins-locked.json`.
 ## Install
 
 ```sh
-sudo dpkg -i nvim-forge_1.0.0_amd64.deb
+sudo dpkg -i nvim-forge_1.0.1_amd64.deb
 nvim-forge            # start the editor
 ```
 
@@ -345,8 +345,9 @@ NVF_VERSION=1.2.3 bash scripts/build-all.sh
 # -> dist/nvim-forge_1.2.3_amd64.deb
 ```
 
-`NVF_VERSION` overrides the (usually null) `version` field in
-`manifest/pins-locked.json`; when neither is set, the version is `1.0.0`.
+`NVF_VERSION` overrides the `version` field in
+`manifest/pins-locked.json` (currently `1.0.1`); when neither is set, the
+version falls back to `1.0.1`.
 
 ## Continuous deployment
 
@@ -354,7 +355,7 @@ Every push to `master` triggers `.github/workflows/build-deb.yml`, which on
 a clean Ubuntu 24.04 runner:
 
 1. installs host tooling (jq, gcc, libtalloc-dev, ...),
-2. resolves the package version (manifest `version`, defaulting to `1.0.0`),
+2. resolves the package version (manifest `version`, currently `1.0.1`),
 3. builds proot (`scripts/build-proot.sh`, with a vendored-talloc fallback),
 4. restores the checksum-pinned download cache (keyed on
    `manifest/pins-locked.json`),
@@ -379,6 +380,21 @@ offline acceptance suite, refresh the `continuous` release, and additionally
 publish a `v<version>` release carrying the same artifacts. The version must
 be a valid Debian version (start with a digit; letters, digits, `.`, `+`, `~`,
 `:` and `-` are allowed).
+
+### Versioning policy
+
+Every change pushed to `master` bumps the patch component and carries a
+matching annotated `v<version>` tag. The `master` push refreshes
+`continuous`; the tag publishes the permanent release with the same package.
+Before a release, update the `version` field in both
+`manifest/pins.json` and `manifest/pins-locked.json`, rebuild locally, then:
+
+```sh
+git commit -am "Release v1.0.1"
+git tag -a v1.0.1 -m "nvim-forge 1.0.1"
+git push origin master
+git push origin v1.0.1
+```
 
 ## Known limitations
 

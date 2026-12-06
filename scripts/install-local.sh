@@ -9,9 +9,11 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DEB="$ROOT/dist/nvim-forge_1.0.0_amd64.deb"
+DEB=$(find "$ROOT/dist" -maxdepth 1 -name 'nvim-forge_*_amd64.deb' \
+  -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n1 | cut -d' ' -f2-)
 
-[[ -f "$DEB" ]] || { echo "missing $DEB -- run scripts/build-deb.sh first" >&2; exit 1; }
+[[ -n "$DEB" && -f "$DEB" ]] ||
+  { echo "missing dist/nvim-forge_*_amd64.deb -- run scripts/build-deb.sh first" >&2; exit 1; }
 
 echo "==> verifying checksum"
 (cd "$ROOT/dist" && sha256sum -c SHA256SUMS)

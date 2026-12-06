@@ -18,7 +18,7 @@ A complete, self-contained, **offline** Neovim distribution for Ubuntu
 
 | File | Size | Notes |
 |---|---|---|
-| `dist/nvim-forge_1.0.0_amd64.deb` | 289 MB | ~1.18 GB installed |
+| `dist/nvim-forge_1.0.1_amd64.deb` | 289 MB | ~1.18 GB installed |
 | `dist/SHA256SUMS` | — | checksum of the .deb |
 | `dist/TEST-REPORT.md` | — | offline acceptance results |
 
@@ -55,7 +55,7 @@ checksum files at fetch time). License texts of all 22 components ship in
 ## 4. Use / uninstall
 
 ```sh
-sudo dpkg -i nvim-forge_1.0.0_amd64.deb   # install
+sudo dpkg -i nvim-forge_1.0.1_amd64.deb   # install
 nvim-forge [file]                          # launch (Space = leader)
 sudo dpkg -r nvim-forge                    # remove (user state kept)
 ```
@@ -151,13 +151,17 @@ grammars inside the 22.04 sandbox) → `stage.sh` (assemble /opt tree) →
 `check-elf.sh` (ldd + glibc ceilings) → `build-deb.sh` → `verify.sh`
 (24-check offline acceptance suite, writes `dist/TEST-REPORT.md`).
 
-The version is read from `manifest/pins-locked.json` (`version`, default
-`1.0.0`) and can be overridden with `NVF_VERSION`, e.g.
+The version is read from `manifest/pins-locked.json` (`version`, currently
+`1.0.1`) and can be overridden with `NVF_VERSION`, e.g.
 `NVF_VERSION=1.2.3 bash scripts/build-all.sh`. The same override is used by
 GitHub Actions: `.github/workflows/build-deb.yml` accepts a manual `version`
 input and also triggers on `v<version>` tags. Explicit versions publish both
 the rolling `continuous` release and a `v<version>` release; ordinary master
 pushes only refresh `continuous`.
+
+Every pushed change bumps the patch component and gets a matching annotated
+`v<version>` tag. The first baseline release is `v1.0.0`; the versioning policy
+itself is `v1.0.1`. Both manifest files carry the authoritative version.
 
 ## 6. Test results — 24/24 PASS
 

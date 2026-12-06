@@ -17,9 +17,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Debian package version (e.g. 1.2.3)'
+        description: 'Debian package version (e.g. 1.0.1)'
         required: true
-        default: '1.0.0'
+        default: '1.0.1'
         type: string
 
 permissions:
@@ -62,7 +62,7 @@ jobs:
             publish=true
           else
             ver=$(jq -r '.version // empty' manifest/pins-locked.json)
-            [[ -n "$ver" ]] || ver=1.0.0
+            [[ -n "$ver" ]] || ver=1.0.1
             publish=false
           fi
 

@@ -1,4 +1,5 @@
 {
+  "version": "1.0.1",
   "nvim": {
     "sha256": "474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87"
   },

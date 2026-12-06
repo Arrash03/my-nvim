@@ -1,4 +1,5 @@
 {
+  "version": "1.0.1",
   "_comment": "Pinned upstream artifacts for nvim-forge. sha256 == null means 'self-pinned': scripts/fetch.sh records the computed digest in pins-locked.json on first fetch and verifies it on every later fetch. Artifacts with upstream checksums (node, rust) are additionally verified against the upstream checksum files at fetch time.",
   "format": 1,
   "target": {
@@ -43,11 +44,26 @@
       "sha256": null,
       "upstream_check": "self; component hashes inside the toml are verified individually"
     },
-    "rustc": { "from_toml": "rustc", "target": "x86_64-unknown-linux-gnu" },
-    "cargo": { "from_toml": "cargo", "target": "x86_64-unknown-linux-gnu" },
-    "rust_std": { "from_toml": "rust-std", "target": "x86_64-unknown-linux-gnu" },
-    "rust_src": { "from_toml": "rust-src", "target": null },
-    "rust_analyzer": { "from_toml": "rust-analyzer-preview", "target": "x86_64-unknown-linux-gnu" },
+    "rustc": {
+      "from_toml": "rustc",
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    "cargo": {
+      "from_toml": "cargo",
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    "rust_std": {
+      "from_toml": "rust-std",
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    "rust_src": {
+      "from_toml": "rust-src",
+      "target": null
+    },
+    "rust_analyzer": {
+      "from_toml": "rust-analyzer-preview",
+      "target": "x86_64-unknown-linux-gnu"
+    },
     "ts_grammar_python": {
       "version": "v0.25.0",
       "url": "https://github.com/tree-sitter/tree-sitter-python/archive/refs/tags/v0.25.0.tar.gz",
