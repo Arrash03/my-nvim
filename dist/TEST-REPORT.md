@@ -1,7 +1,7 @@
 # nvim-forge offline test report
 
-- Package: `nvim-forge_1.0.1_amd64.deb` (289M, installed 1208832 KiB)
-- Built: 2026-12-06 14:30:03 UTC
+- Package: `nvim-forge_1.0.2_amd64.deb` (290M, installed 1208836 KiB)
+- Built: 2026-12-17 11:38:52 UTC
 - Target: Ubuntu 22.04 (amd64), glibc baseline 2.35 (Ubuntu 22.04)
 - Environment: proot 5.4.0 sandbox on a pristine ubuntu-base-22.04.5
   rootfs (used instead of Docker/Podman: neither is available on the
@@ -10,7 +10,7 @@
 
 | ID | Check | Result |
 |----|-------|--------|
-| T01 | SHA256SUMS verified; metadata ok (sha256=5923d26ef998e857…) | PASS |
+| T01 | SHA256SUMS verified; metadata ok (sha256=c163c72c1d2a06d9…) | PASS |
 | T02 | clean dpkg -i install; system /usr/bin/nvim untouched | PASS |
 | T03 | nvim-forge --version -> NVIM v0.12.6 | PASS |
 | T04 | headless startup: theme, options, plugins, LSP config, exes | PASS |
@@ -31,11 +31,11 @@
 | T19 | search: <leader>ff Enter + quickfix/location-list <C-t> open new tabs | PASS |
 | T20 | grep filters: include/exclude globs select the right files | PASS |
 | T21 | indent: literal tabs by default; Python/Lua/Markdown keep spaces | PASS |
-| T22 | command mode: <Tab> popup lists commands/files; NVF commands offered | PASS |
+| T22 | command mode: suggestions pop up while typing; NVF commands/files offered | PASS |
 | T23 | final newline preserved (no EOL added to files without one) | PASS |
 | T24 | dpkg -r removes bundle + launcher; system nvim and user state kept | PASS |
 
-- Package SHA-256: `5923d26ef998e857937205e8245beb7d2b5e9bd8656d7485212c3cc9ab006859`
+- Package SHA-256: `c163c72c1d2a06d903f972b16bca8ddc4bddabaf5b12a96e86e5749016cd3285`
 
 ## Versions under test
 

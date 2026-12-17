@@ -18,12 +18,12 @@ A complete, self-contained, **offline** Neovim distribution for Ubuntu
 
 | File | Size | Notes |
 |---|---|---|
-| `dist/nvim-forge_1.0.1_amd64.deb` | 289 MB | ~1.18 GB installed |
+| `dist/nvim-forge_1.0.2_amd64.deb` | 290 MB | ~1.15 GiB installed |
 | `dist/SHA256SUMS` | — | checksum of the .deb |
 | `dist/TEST-REPORT.md` | — | offline acceptance results |
 
 SHA-256 of the .deb:
-`73040d7cc9724dd180121a93811722e2ac675f64c065c325657b6848567bd6ff`
+`c163c72c1d2a06d903f972b16bca8ddc4bddabaf5b12a96e86e5749016cd3285`
 
 Package metadata: `Depends: libc6 (>= 2.35), libgcc-s1, libstdc++6`,
 `Recommends: fontconfig`, `Architecture: amd64`. The only maintainer scripts
@@ -55,7 +55,7 @@ checksum files at fetch time). License texts of all 22 components ship in
 ## 4. Use / uninstall
 
 ```sh
-sudo dpkg -i nvim-forge_1.0.1_amd64.deb   # install
+sudo dpkg -i nvim-forge_1.0.2_amd64.deb   # install
 nvim-forge [file]                          # launch (Space = leader)
 sudo dpkg -r nvim-forge                    # remove (user state kept)
 ```
@@ -118,12 +118,15 @@ capabilities with every server. Acceptance T18 drives the real buffer source
 and asserts that a partial word returns the full identifier.
 
 Command mode (`:`) has its own suggestion popup, powered by Neovim's wildmenu:
-`wildmode=list:longest,full` shows all matches on the first `<Tab>` and
-completes the full match on the next, with `wildoptions=pum` and
-`wildignorecase`. It covers Ex commands (including all `:NVF...` commands),
-options, help tags and file names, while skipping `.git`, `node_modules`,
-`target` and `__pycache__`. Acceptance T22 checks the wildmenu settings and
-verifies real command/file candidates are returned.
+the `CmdlineChanged` autocmd calls `wildtrigger()` so suggestions appear
+automatically while typing, with `wildmode=noselect:lastused,full` keeping the
+typed line unchanged until a match is chosen. `wildoptions=pum` and
+`wildignorecase` are enabled, and `<Up>`/`<Down>` still browse command history
+while the popup is open. It covers Ex commands (including all `:NVF...`
+commands), options, help tags and file names, while skipping `.git`,
+`node_modules`, `target` and `__pycache__`. Acceptance T22 checks the wildmenu
+settings, the auto-popup autocmd and verifies real command/file candidates are
+returned.
 
 C/C++ compile database and fixes can be handled entirely from the editor:
 `compile_commands.json` in the project root (or `build/`) is found
@@ -152,7 +155,7 @@ grammars inside the 22.04 sandbox) → `stage.sh` (assemble /opt tree) →
 (24-check offline acceptance suite, writes `dist/TEST-REPORT.md`).
 
 The version is read from `manifest/pins-locked.json` (`version`, currently
-`1.0.1`) and can be overridden with `NVF_VERSION`, e.g.
+`1.0.2`) and can be overridden with `NVF_VERSION`, e.g.
 `NVF_VERSION=1.2.3 bash scripts/build-all.sh`. The same override is used by
 GitHub Actions: `.github/workflows/build-deb.yml` accepts a manual `version`
 input and also triggers on `v<version>` tags. Explicit versions publish both
@@ -161,7 +164,8 @@ pushes only refresh `continuous`.
 
 Every pushed change bumps the patch component and gets a matching annotated
 `v<version>` tag. The first baseline release is `v1.0.0`; the versioning policy
-itself is `v1.0.1`. Both manifest files carry the authoritative version.
+has been in force since `v1.0.1`; the current release is `v1.0.2`. Both
+manifest files carry the authoritative version.
 
 ## 6. Test results — 24/24 PASS
 
@@ -187,7 +191,7 @@ Run in a pristine ubuntu-base-22.04.5 rootfs (see §8 for why proot):
 | T19 | search results open tabs: `<leader>ff` Enter + quickfix/location `<C-t>` |
 | T20 | filtered grep: include/exclude globs produce the right quickfix matches |
 | T21 | indentation: literal tabs by default; Python/Lua/Markdown keep spaces |
-| T22 | command mode: `<Tab>` popup with command/file suggestions |
+| T22 | command mode: auto-popup suggestions while typing commands/files |
 | T23 | final newline preserved (no newline added to files that lacked one) |
 | T24 | `dpkg -r` removes bundle+launcher; system nvim and user state kept |
 

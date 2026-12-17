@@ -27,3 +27,6 @@ echo "==> installed version: $(dpkg-query -W -f='${Version}' nvim-forge)"
 echo
 echo "Launch it with: nvim-forge [file]"
 echo "The file explorer opens automatically (toggle: Space+e, disable: NVF_NO_TREE=1)."
+echo
+echo "If a terminal was already open during the install, restart it first"
+echo "(GNOME Terminal: close all windows) so it reloads the icon font."

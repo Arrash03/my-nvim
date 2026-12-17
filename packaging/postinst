@@ -1,9 +1,20 @@
 #!/bin/sh
-# Refresh the font cache after the bundled Nerd Font symbols are installed,
-# so terminal icon glyphs render immediately (fontconfig fallback).
-# No network access, no other system changes.
+# Refresh the font cache after the bundled Nerd Font symbols are installed so
+# that terminals started afterwards can render the icon glyphs.
+#
+# fontconfig builds its font list when a process starts and does not re-read
+# it afterwards.  Terminals that were already running during this install
+# therefore keep the old list (and show empty "tofu" boxes) until they are
+# restarted.  A maintainer script must not kill user sessions, so print a
+# short hint instead.
 set -e
+
 if [ -x /usr/bin/fc-cache ]; then
   fc-cache -f >/dev/null 2>&1 || true
+else
+  echo "nvim-forge: fontconfig (fc-cache) is missing; install fontconfig to register the icon font." >&2
 fi
+
+echo "nvim-forge: icon font installed. Restart any terminal that was open during this install (GNOME Terminal: close all windows) to load it." >&2
+
 exit 0

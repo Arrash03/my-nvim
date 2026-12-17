@@ -185,9 +185,11 @@ yourself with `Enter`/`o`/double-click to reach any level. Start with
 `gt`/`gT` switch tabs afterwards; the tree stays open while files are opened.
 
 Icons: the package installs Symbols Nerd Font and a fontconfig fallback rule,
-so file/folder icons show up in normal terminals. If you still see empty
-boxes, run with `NVF_ICONS=ascii nvim-forge` for plain `▸`/`▾` arrows (or
-`NVF_ICONS=nerd` to force Nerd Font glyphs after installing such a font).
+so file/folder icons show up in normal terminals. Fonts are cached per
+process: after installing, close **all** windows of the terminal (a new tab is
+not enough; GNOME Terminal keeps a server process alive) and reopen it. If
+boxes persist, run with `NVF_ICONS=ascii nvim-forge` for plain `▸`/`▾` arrows
+(or `NVF_ICONS=nerd` to force Nerd Font glyphs after installing such a font).
 
 ## 4. Editing
 
@@ -211,9 +213,10 @@ Auto behaviour (no keys needed):
   prose-friendly defaults). Smart indent is enabled everywhere.
 - Saving never invents a final newline: a file that had none keeps none; normal
   files with a trailing newline keep it.
-- In **command mode** (`:`), type a partial command/file name and press `Tab`:
-  a popup lists all matches. Press `Tab` again (or `Shift-Tab`) to cycle through
-  them; `Enter` runs the completed command.
+- In **command mode** (`:`), suggestions pop up automatically as you type a
+  command, option, help tag or file name. `Tab` / `Shift-Tab` cycle through
+  them and `Enter` runs the completed line; `Up` / `Down` still browse command
+  history.
 - Yanked text flashes (`IncSearch` highlight).
 - Cursor position restored when reopening a file.
 - Files > 2 MiB open in "large file mode": no syntax highlight, no treesitter,

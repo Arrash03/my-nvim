@@ -26,7 +26,7 @@
 #   T19  search results open in another tab (<leader>ff Enter + quickfix/location <C-t>)
 #   T20  filtered grep: include/exclude globs on the offline grep fallback
 #   T21  indentation: literal tabs by default; Python/Lua/Markdown keep spaces
-#   T22  command-line suggestions: Tab popup for :commands and file names
+#   T22  command-line suggestions: popup while typing :commands and file names
 #   T23  final newline: don't add one to files that lacked it; keep normal EOL
 #   T24  clean removal via dpkg -r (system Neovim + user state kept)
 #
@@ -35,7 +35,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 VERSION=$(jqv '.version // empty')
-[[ -n "$VERSION" ]] || VERSION=1.0.1
+[[ -n "$VERSION" ]] || VERSION=1.0.2
 DEB="$DIST_DIR/nvim-forge_${VERSION}_amd64.deb"
 REPORT="$DIST_DIR/TEST-REPORT.md"
 T="$ROOTFS_TEST"
@@ -358,7 +358,7 @@ fi
 sroot /usr/bin/nvim-forge --headless --cmd 'set nomore' \
   "$WORK/indent.txt" -c 'luafile /nvf-build/tests/cmdline.lua'
 if [[ $RC -eq 0 ]] && have NVF-CMDLINE-OK && ! have NVF-CMDLINE-FAIL; then
-  row PASS T22 "command mode: <Tab> popup lists commands/files; NVF commands offered"
+  row PASS T22 "command mode: suggestions pop up while typing; NVF commands/files offered"
 else
   row FAIL T22 "command-line suggestions" "rc=$RC ${OUT//$'\n'/ }"
 fi

@@ -52,12 +52,14 @@ o.confirm = true
 o.completeopt = { 'menu', 'menuone', 'noselect' }
 o.shortmess:append('c')      -- don't spam completion messages
 
--- Command-line (`:`) completion.  <Tab> shows a popup with all matches on the
--- first press and completes the full match on the second.  This also covers
--- file names, user commands (:NVF...), :help tags and vim.opt values.
+-- Command-line (`:`) completion.  Suggestions pop up automatically while
+-- typing (see forge.autocmds); <Tab>/<S-Tab> move through them and the next
+-- <Tab> completes the full match.  `noselect` keeps the typed line unchanged
+-- until a match is picked.  Covers user commands (:NVF...), Ex commands,
+-- options, :help tags and file names.
 o.wildmenu = true
 o.wildchar = 9               -- <Tab>
-o.wildmode = 'list:longest,full'
+o.wildmode = 'noselect:lastused,full'
 o.wildoptions = { 'pum', 'tagfile' }
 o.wildignorecase = true
 o.wildignore = {

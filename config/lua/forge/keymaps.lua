@@ -71,5 +71,14 @@ map('n', '[g', function() require('forge.git').jump_changed(-1) end,
 map('n', ']g', function() require('forge.git').jump_changed(1) end,
   { desc = 'Next changed line' })
 
+-- Command line: while the autocompletion popup is open, <Up>/<Down> would
+-- move inside the popup.  Cancel it first so they keep browsing history.
+map('c', '<Up>', function()
+  return vim.fn.wildmenumode() == 1 and '<C-E><Up>' or '<Up>'
+end, { expr = true, replace_keycodes = true, desc = 'Command history up' })
+map('c', '<Down>', function()
+  return vim.fn.wildmenumode() == 1 and '<C-E><Down>' or '<Down>'
+end, { expr = true, replace_keycodes = true, desc = 'Command history down' })
+
 -- Terminal -----------------------------------------------------------------
 map('t', '<Esc><Esc>', [[<C-\><C-n>]], { desc = 'Terminal normal mode' })

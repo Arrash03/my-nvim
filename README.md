@@ -34,7 +34,7 @@ commits listed in `manifest/pins.json` / `manifest/pins-locked.json`.
 ## Install
 
 ```sh
-sudo dpkg -i nvim-forge_1.0.1_amd64.deb
+sudo dpkg -i nvim-forge_1.0.2_amd64.deb
 nvim-forge            # start the editor
 ```
 
@@ -139,9 +139,13 @@ switch between them afterwards.
 File and folder icons are Nerd Font glyphs. The package installs **Symbols
 Nerd Font** plus a fontconfig rule that adds it as a fallback for common
 monospace families (Ubuntu Mono, DejaVu Sans Mono, Liberation Mono, JetBrains
-Mono, …), so the icons render without changing your terminal font. On a
-terminal that does not use fontconfig, set `NVF_ICONS=ascii` to get plain
-`▸`/`▾` arrows instead of empty boxes; `NVF_ICONS=nerd` forces the glyphs.
+Mono, …), so the icons render without changing your terminal font. Fontconfig
+reads its font list when a program starts, so a terminal that was already
+running when the package was installed keeps showing boxes until it is
+restarted — for GNOME Terminal close **all** its windows (a new tab or window
+reuses the old server), then open a new one. On a terminal that does not use
+fontconfig, set `NVF_ICONS=ascii` to get plain `▸`/`▾` arrows instead of empty
+boxes; `NVF_ICONS=nerd` forces the glyphs.
 
 ### Tabs (many files)
 
@@ -191,10 +195,11 @@ the current buffer. No network or plugin download is involved.
 
 ### Command-line suggestions
 
-In `:` command mode, type part of a command, file name, option, or help tag and
-press `Tab`. A popup lists all matches; press `Tab` again (or `Shift-Tab`) to
-cycle through them, then `Enter` to run the completed command. Case is ignored,
-and `.git`, `node_modules`, `target`, and `__pycache__` paths are skipped.
+In `:` command mode, a suggestion popup appears automatically as you type a
+command, file name, option, or help tag. Use `Tab` / `Shift-Tab` to cycle
+through the matches, then `Enter` to run the completed command. `Up` / `Down`
+still browse command history. Case is ignored, and `.git`, `node_modules`,
+`target`, and `__pycache__` paths are skipped.
 
 ### Git Lens and blame (optional)
 
@@ -346,8 +351,8 @@ NVF_VERSION=1.2.3 bash scripts/build-all.sh
 ```
 
 `NVF_VERSION` overrides the `version` field in
-`manifest/pins-locked.json` (currently `1.0.1`); when neither is set, the
-version falls back to `1.0.1`.
+`manifest/pins-locked.json` (currently `1.0.2`); when neither is set, the
+version falls back to `1.0.2`.
 
 ## Continuous deployment
 
@@ -355,7 +360,7 @@ Every push to `master` triggers `.github/workflows/build-deb.yml`, which on
 a clean Ubuntu 24.04 runner:
 
 1. installs host tooling (jq, gcc, libtalloc-dev, ...),
-2. resolves the package version (manifest `version`, currently `1.0.1`),
+2. resolves the package version (manifest `version`, currently `1.0.2`),
 3. builds proot (`scripts/build-proot.sh`, with a vendored-talloc fallback),
 4. restores the checksum-pinned download cache (keyed on
    `manifest/pins-locked.json`),
@@ -390,10 +395,10 @@ Before a release, update the `version` field in both
 `manifest/pins.json` and `manifest/pins-locked.json`, rebuild locally, then:
 
 ```sh
-git commit -am "Release v1.0.1"
-git tag -a v1.0.1 -m "nvim-forge 1.0.1"
+git commit -am "Release v1.0.2"
+git tag -a v1.0.2 -m "nvim-forge 1.0.2"
 git push origin master
-git push origin v1.0.1
+git push origin v1.0.2
 ```
 
 ## Known limitations

@@ -128,6 +128,22 @@ vim.api.nvim_create_autocmd('FileType', {
   end,
 })
 
+-- Command-line autocompletion -----------------------------------------------
+-- Show the native suggestion popup while typing a `:` command.  wildtrigger()
+-- is the quiet, auto-completion-friendly variant of Tab (Neovim 0.12+).
+-- Search (`/`, `?`) keeps using nvim-cmp (forge.cmp) so the two popups never
+-- compete.
+if vim.fn.exists('*wildtrigger') == 1 then
+  vim.api.nvim_create_autocmd('CmdlineChanged', {
+    group = augroup('cmdline_autocomplete'),
+    pattern = ':',
+    desc = 'nvim-forge: show command-line suggestions while typing',
+    callback = function()
+      vim.fn.wildtrigger()
+    end,
+  })
+end
+
 -- Diagnostics: don't open floats while typing ------------------------------
 vim.diagnostic.config({
   update_in_insert = false,
