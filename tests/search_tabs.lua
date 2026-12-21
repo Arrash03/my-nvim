@@ -1,5 +1,6 @@
--- Search-result tabs: <leader>ff (Telescope find_files) and the offline
--- grep/quickfix fallback must both open the selected match in a new tab.
+-- Search-result tabs: `<leader>ff` opens Enter's match in the current tab,
+-- `<C-t>` in a new tab, `<leader>fF` opens Enter's match in a new tab; the
+-- offline grep/quickfix fallback keeps `<C-t>` for a new tab.
 local failures = 0
 local function check(name, ok, detail)
   print(string.format('%s %s%s', ok and 'ok  ' or 'FAIL', name,
@@ -58,32 +59,70 @@ check('location list opened new tab', vim.fn.tabpagenr('$') == 2,
 check('location-list tab shows match', name_of(0) == vim.fn.fnamemodify(second, ':p'),
   name_of(0))
 
--- `<leader>ff` (find_files_in_tab) opens Enter's selection in a new tab.
+-- `<leader>ff` opens Enter's selection in the current tab; `<C-t>` opens a
+-- new tab; `<leader>fF` (find_files open=tab) opens Enter's selection in a
+-- new tab.
 local browse = vim.fn.tempname() .. '.txt'
 vim.fn.writefile({ 'browse target' }, browse)
 local browse_dir = vim.fn.fnamemodify(browse, ':h')
 local browse_name = vim.fn.fnamemodify(browse, ':t')
 local saved_cwd = vim.fn.getcwd()
 vim.cmd('cd ' .. vim.fn.fnameescape(browse_dir))
+
+check('<leader>fF mapped', vim.fn.maparg('<leader>fF', 'n') ~= '')
+
+local function open_picker_and_select(mode, key, check_maps)
+  if mode == 'tab' then
+    picker.find_files({ open = 'tab' })
+  else
+    picker.find_files({ open = 'current' })
+  end
+  vim.wait(1500)
+  if check_maps then
+    check('find_files keeps Telescope <C-n>',
+      vim.fn.maparg('<C-n>', 'i') ~= '')
+    check('find_files keeps Telescope <Tab>',
+      vim.fn.maparg('<Tab>', 'i') ~= '')
+    check('find_files keeps normal-mode j',
+      vim.fn.maparg('j', 'n') ~= '')
+  end
+  vim.api.nvim_feedkeys(browse_name, 'x', true)
+  vim.wait(1000)
+  vim.api.nvim_feedkeys(
+    vim.api.nvim_replace_termcodes(key, true, false, true), 'x', true)
+  vim.wait(2500)
+end
+
+-- <leader>ff + Enter -> current tab.
 local tabs_before = vim.fn.tabpagenr('$')
-picker.find_files_in_tab()
-vim.wait(1500)
-check('find_files keeps Telescope <C-n>',
-  vim.fn.maparg('<C-n>', 'i') ~= '')
-check('find_files keeps Telescope <Tab>',
-  vim.fn.maparg('<Tab>', 'i') ~= '')
-check('find_files keeps normal-mode j',
-  vim.fn.maparg('j', 'n') ~= '')
-vim.api.nvim_feedkeys(browse_name, 'x', true)
-vim.wait(1000)
-vim.api.nvim_feedkeys(
-  vim.api.nvim_replace_termcodes('<CR>', true, false, true), 'x', true)
-vim.wait(2500)
-check('find_files <CR> opened a new tab',
+local first_win = vim.api.nvim_get_current_win()
+open_picker_and_select('current', '<CR>', true)
+check('find_files <CR> stays in the current tab',
+  vim.fn.tabpagenr('$') == tabs_before,
+  'tabs=' .. vim.fn.tabpagenr('$'))
+check('find_files <CR> reuses the current window',
+  vim.api.nvim_get_current_win() == first_win)
+check('find_files <CR> shows the selected file',
+  name_of(0) == vim.fn.fnamemodify(browse, ':p'), name_of(0))
+
+-- <leader>ff + <C-t> -> new tab.
+tabs_before = vim.fn.tabpagenr('$')
+open_picker_and_select('current', '<C-t>')
+check('find_files <C-t> opened a new tab',
   vim.fn.tabpagenr('$') == tabs_before + 1,
   'tabs=' .. vim.fn.tabpagenr('$'))
-check('find_files tab shows the selected file',
+check('find_files <C-t> tab shows the selected file',
   name_of(0) == vim.fn.fnamemodify(browse, ':p'), name_of(0))
+
+-- <leader>fF + Enter -> new tab.
+tabs_before = vim.fn.tabpagenr('$')
+open_picker_and_select('tab', '<CR>')
+check('find_files open=tab <CR> opened a new tab',
+  vim.fn.tabpagenr('$') == tabs_before + 1,
+  'tabs=' .. vim.fn.tabpagenr('$'))
+check('find_files open=tab <CR> shows the selected file',
+  name_of(0) == vim.fn.fnamemodify(browse, ':p'), name_of(0))
+
 vim.cmd('cd ' .. vim.fn.fnameescape(saved_cwd))
 
 if failures == 0 then

@@ -23,19 +23,20 @@
 #   T16  batch-open many files from the explorer, one tab each (marks + visual)
 #   T17  Git Lens: auto current-line blame, inline blame, changes (fake git)
 #   T18  completion: LSP/buffer/snippet sources, mappings, real buffer suggestion
-#   T19  search results open in another tab (<leader>ff Enter + quickfix/location <C-t>)
+#   T19  search results: <leader>ff Enter current tab, <C-t>/<leader>fF new tab; quickfix <C-t>
 #   T20  filtered grep: include/exclude globs on the offline grep fallback
 #   T21  indentation: literal tabs by default; Python/Lua/Markdown keep spaces
 #   T22  command-line suggestions: popup while typing :commands and file names
 #   T23  final newline: don't add one to files that lacked it; keep normal EOL
-#   T24  clean removal via dpkg -r (system Neovim + user state kept)
+#   T24  English spell checker: bundled dictionary, prose filetypes, toggle
+#   T25  clean removal via dpkg -r (system Neovim + user state kept)
 #
 # Writes dist/TEST-REPORT.md.  Exit code = number of failed checks.
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 VERSION=$(jqv '.version // empty')
-[[ -n "$VERSION" ]] || VERSION=1.0.2
+[[ -n "$VERSION" ]] || VERSION=1.0.3
 DEB="$DIST_DIR/nvim-forge_${VERSION}_amd64.deb"
 REPORT="$DIST_DIR/TEST-REPORT.md"
 T="$ROOTFS_TEST"
@@ -327,13 +328,13 @@ else
   row FAIL T18 "completion / suggestions" "rc=$RC ${OUT//$'\n'/ }"
 fi
 
-# ------------------------------------- T19 search results -> another tab
+# ------------------------------------- T19 search results -> tab choice
 sroot /usr/bin/nvim-forge --headless --cmd 'set nomore' \
   "$WORK/search-tabs.txt" -c 'luafile /nvf-build/tests/search_tabs.lua'
 if [[ $RC -eq 0 ]] && have NVF-SEARCH-TABS-OK && ! have NVF-SEARCH-TABS-FAIL; then
-  row PASS T19 "search: <leader>ff Enter + quickfix/location-list <C-t> open new tabs"
+  row PASS T19 "search: <leader>ff Enter current tab, <C-t>/<leader>fF new tab, quickfix <C-t> new tab"
 else
-  row FAIL T19 "search results in tabs" "rc=$RC ${OUT//$'\n'/ }"
+  row FAIL T19 "search results tab choice" "rc=$RC ${OUT//$'\n'/ }"
 fi
 
 # ------------------------------------- T20 include/exclude grep filters
@@ -372,7 +373,16 @@ else
   row FAIL T23 "final-newline policy" "rc=$RC ${OUT//$'\n'/ }"
 fi
 
-# ------------------------------------------------------ T24 clean removal
+# ------------------------------------------------------ T24 English spell check
+sroot /usr/bin/nvim-forge --headless --cmd 'set nomore' \
+  -c 'luafile /nvf-build/tests/spell.lua'
+if [[ $RC -eq 0 ]] && have NVF-SPELL-OK && ! have NVF-SPELL-FAIL; then
+  row PASS T24 "spell: bundled en dictionary, prose filetypes auto-on, <leader>sp toggle"
+else
+  row FAIL T24 "English spell checker" "rc=$RC ${OUT//$'\n'/ }"
+fi
+
+# ------------------------------------------------------ T25 clean removal
 sroot /bin/bash -c 'dpkg -r nvim-forge </dev/null'
 rm_rc=$RC; rm_out=$OUT
 sroot /bin/bash -c '
@@ -383,9 +393,9 @@ sroot /bin/bash -c '
   [ -d /home/tester/.local/state/nvim-forge ] && echo user-state-kept'
 if [[ $rm_rc -eq 0 ]] && have opt-gone && have launcher-gone \
    && have "$SYS_MD5" && have user-state-kept; then
-  row PASS T24 "dpkg -r removes bundle + launcher; system nvim and user state kept"
+  row PASS T25 "dpkg -r removes bundle + launcher; system nvim and user state kept"
 else
-  row FAIL T24 "clean removal" "rc=$rm_rc ${OUT//$'\n'/ }"
+  row FAIL T25 "clean removal" "rc=$rm_rc ${OUT//$'\n'/ }"
 fi
 
 # --------------------------------------------------------------- report

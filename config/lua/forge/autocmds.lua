@@ -149,3 +149,30 @@ vim.diagnostic.config({
   update_in_insert = false,
   severity_sort = true,
 })
+
+-- English spell checker for prose buffers -----------------------------------
+-- `spell` is a window-local option, so enable it in the window displaying the
+-- buffer.  Code buffers stay spell-free by default (switching from Markdown to
+-- Python in the same window turns it back off); <leader>sp toggles it manually
+-- anywhere and disables this automatic handling for that window.
+local spelldoc_fts = {
+  markdown = true, text = true, gitcommit = true, gitrebase = true,
+  rst = true, tex = true, latex = true, mail = true, norg = true,
+  asciidoc = true,
+}
+vim.api.nvim_create_autocmd('FileType', {
+  group = augroup('spell_prose'),
+  pattern = '*',
+  callback = function(ev)
+    local win = vim.fn.bufwinid(ev.buf)
+    if win == -1 then return end
+    if spelldoc_fts[vim.bo[ev.buf].filetype] then
+      vim.wo[win].spell = true
+      vim.w[win].nvf_spell_auto = true
+    elseif vim.w[win].nvf_spell_auto then
+      vim.wo[win].spell = false
+      vim.w[win].nvf_spell_auto = false
+    end
+  end,
+  desc = 'nvim-forge: enable English spell checking in prose filetypes',
+})

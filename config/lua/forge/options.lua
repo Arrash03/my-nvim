@@ -66,6 +66,14 @@ o.wildignore = {
   '.git/**', 'node_modules/**', 'target/**', '**/__pycache__/**', '**/*.pyc',
 }
 
+-- Spelling -----------------------------------------------------------------
+-- English spell checker.  `spell` is window-local, so it is switched on for
+-- prose filetypes in forge.autocmds (markdown, text, gitcommit, ...) and can
+-- be toggled in any buffer with <leader>sp.  The English word list ships with
+-- Neovim under runtime/spell (en.utf-8.spl) -- no download needed.
+o.spelllang = { 'en_us' }
+o.spelloptions = { 'camel' } -- check camelCase words in comments/prose
+
 -- Files ------------------------------------------------------------------
 o.fileencoding = 'utf-8'
 o.backup = false            -- undo covers the backup use-case

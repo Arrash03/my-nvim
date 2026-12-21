@@ -125,6 +125,7 @@ do
 end
 for _, key in ipairs({
   '<leader>cd', '<leader>lr', '<leader>lc', '<leader>fi', '<leader>fG',
+  '<leader>ff', '<leader>fF', '<leader>sp',
   '<leader>t', '<leader>tc', '<leader>to', '<leader>tf', '<leader>tl',
 }) do
   check('mapping ' .. key .. ' defined', vim.fn.maparg(key, 'n') ~= '')

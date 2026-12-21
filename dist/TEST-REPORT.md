@@ -1,16 +1,16 @@
 # nvim-forge offline test report
 
-- Package: `nvim-forge_1.0.2_amd64.deb` (290M, installed 1208836 KiB)
-- Built: 2026-12-17 11:38:52 UTC
+- Package: `nvim-forge_1.0.3_amd64.deb` (290M, installed 1208852 KiB)
+- Built: 2026-12-21 11:27:05 UTC
 - Target: Ubuntu 22.04 (amd64), glibc baseline 2.35 (Ubuntu 22.04)
 - Environment: proot 5.4.0 sandbox on a pristine ubuntu-base-22.04.5
   rootfs (used instead of Docker/Podman: neither is available on the
   build host and unprivileged user namespaces are blocked by AppArmor).
-- Result: **24 passed, 0 failed**
+- Result: **25 passed, 0 failed**
 
 | ID | Check | Result |
 |----|-------|--------|
-| T01 | SHA256SUMS verified; metadata ok (sha256=c163c72c1d2a06d9…) | PASS |
+| T01 | SHA256SUMS verified; metadata ok (sha256=d555c3412de1e907…) | PASS |
 | T02 | clean dpkg -i install; system /usr/bin/nvim untouched | PASS |
 | T03 | nvim-forge --version -> NVIM v0.12.6 | PASS |
 | T04 | headless startup: theme, options, plugins, LSP config, exes | PASS |
@@ -28,14 +28,15 @@
 | T16 | batch tabs from explorer: mark+<leader>tm and visual+<C-t> | PASS |
 | T17 | Git Lens: auto cursor-line blame, signs, changes, line jumps | PASS |
 | T18 | completion: LSP+snippet+buffer sources, mappings, live buffer suggestion | PASS |
-| T19 | search: <leader>ff Enter + quickfix/location-list <C-t> open new tabs | PASS |
+| T19 | search: <leader>ff Enter current tab, <C-t>/<leader>fF new tab, quickfix <C-t> new tab | PASS |
 | T20 | grep filters: include/exclude globs select the right files | PASS |
 | T21 | indent: literal tabs by default; Python/Lua/Markdown keep spaces | PASS |
 | T22 | command mode: suggestions pop up while typing; NVF commands/files offered | PASS |
 | T23 | final newline preserved (no EOL added to files without one) | PASS |
-| T24 | dpkg -r removes bundle + launcher; system nvim and user state kept | PASS |
+| T24 | spell: bundled en dictionary, prose filetypes auto-on, <leader>sp toggle | PASS |
+| T25 | dpkg -r removes bundle + launcher; system nvim and user state kept | PASS |
 
-- Package SHA-256: `c163c72c1d2a06d903f972b16bca8ddc4bddabaf5b12a96e86e5749016cd3285`
+- Package SHA-256: `d555c3412de1e90783584a773424306919d2946c3da6eb6568bd4e6546ef8550`
 
 ## Versions under test
 

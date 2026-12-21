@@ -76,7 +76,8 @@ Extras that work without keymaps:
 
 | Keys | Mode | Action |
 |---|---|---|
-| `<leader>ff` | n | find files (Telescope, current dir); Enter opens a new tab |
+| `<leader>ff` | n | find files (Telescope, current dir); Enter opens in current tab, `<C-t>` new tab |
+| `<leader>fF` | n | find files; Enter opens in a new tab |
 | `<leader>fo` | n | recent files |
 | `<leader>fb` | n | open buffers (MRU sorted) |
 | `<leader>fg` | n | live grep (ripgrep; falls back to grep → quickfix) |
@@ -110,6 +111,7 @@ Tabs (open many files, then switch):
 | `nvim-forge -p f1.c f2.c f3.py` | shell | open each file in its own tab |
 | `<leader>t` | n | new tab |
 | `<C-t>` in explorer / Telescope | n | open the selected file or search match in a new tab |
+| `<CR>` in Telescope | n | open in the current tab (or new tab for `<leader>fF`) |
 | `<C-t>` in quickfix / location list | n | open the entry under the cursor in a new tab |
 | `gt` / `gT` | n | next / previous tab (`2gt` → tab 2) |
 | `<leader>tf` / `<leader>tl` | n | first / last tab |
@@ -119,6 +121,18 @@ Tabs (open many files, then switch):
 `gt` / `gT` work in LSP buffers too — type definition moved to `<leader>gt`.
 The tab bar appears when there are 2+ tabs; you can also click a tab. Each
 tab has its own splits; buffers are shared, so edits stay in sync.
+
+English spell checker (on automatically in Markdown, text, Git commit
+messages, LaTeX, reStructuredText, mail and AsciiDoc; bundled offline
+dictionary):
+
+| Keys | Mode | Action |
+|---|---|---|
+| `<leader>sp` | n | toggle spell checking in this window (works in code too) |
+| `z=` | n | show spelling suggestions for the word under the cursor |
+| `]s` / `[s` | n | next / previous misspelled word |
+| `zg` / `zw` | n | mark word as good / wrong in your personal dictionary |
+| `:set spelllang?` | — | shows `en_us` (English) |
 
 Git Lens / blame (optional: needs `git` on PATH; no-op without it):
 

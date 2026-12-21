@@ -80,5 +80,13 @@ map('c', '<Down>', function()
   return vim.fn.wildmenumode() == 1 and '<C-E><Down>' or '<Down>'
 end, { expr = true, replace_keycodes = true, desc = 'Command history down' })
 
+-- Spelling -----------------------------------------------------------------
+-- Prose filetypes turn spell checking on automatically; toggle it anywhere.
+map('n', '<leader>sp', function()
+  vim.wo.spell = not vim.wo.spell
+  vim.w.nvf_spell_auto = false -- manual choice wins over the filetype rule
+  vim.notify('Spell checking ' .. (vim.wo.spell and 'on' or 'off'))
+end, { desc = 'Toggle English spell checking' })
+
 -- Terminal -----------------------------------------------------------------
 map('t', '<Esc><Esc>', [[<C-\><C-n>]], { desc = 'Terminal normal mode' })

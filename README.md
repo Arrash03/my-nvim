@@ -34,7 +34,7 @@ commits listed in `manifest/pins.json` / `manifest/pins-locked.json`.
 ## Install
 
 ```sh
-sudo dpkg -i nvim-forge_1.0.2_amd64.deb
+sudo dpkg -i nvim-forge_1.0.3_amd64.deb
 nvim-forge            # start the editor
 ```
 
@@ -80,8 +80,10 @@ particular home directory, and no root privileges are required to run it.
 | `<leader>e`     | toggle file explorer sidebar (nvim-tree)     |
 | `<leader>E`     | reveal current file in the explorer          |
 | `<leader>d`     | show diagnostic details as a float           |
-| `<leader>ff`    | find files, open the choice in a new tab     |
+| `<leader>ff`    | find files, Enter opens in the current tab (`<C-t>` new tab) |
+| `<leader>fF`    | find files, Enter opens in a new tab         |
 | `<leader>fg`    | live grep                                    |
+| `<leader>sp`    | toggle English spell checker in this window  |
 | `<leader>fG`    | grep with include/exclude file filters       |
 | `<leader>gc`    | Git: list changed/untracked files            |
 | `<leader>gb`    | Git: toggle inline blame                     |
@@ -157,8 +159,9 @@ you have two or more tabs.
 - From the explorer: put the cursor on a file and press `<C-t>` for one file,
   or mark several files with `m` and press `<leader>tm` (or visually select
   them and press `<C-t>`) to open each in a tab in one go.
-- `<leader>ff`: type a name, then press `Enter` (or `<C-t>`) to open the
-  selected file in a new tab. `<C-v>`/`<C-x>` open a split instead.
+- `<leader>ff`: type a name, then press `Enter` to open the selected file in
+  the current tab, or `<C-t>` to open it in a new tab. `<leader>fF` is the same
+  picker with `Enter` opening a new tab. `<C-v>`/`<C-x>` open a split instead.
 - From other Telescope pickers (`<leader>fg` with `rg`, `<leader>fb`, …):
   select a file or text match and press `<C-t>` to open it in a new tab;
   `<C-v>`/`<C-x>` open splits instead.
@@ -174,6 +177,18 @@ you have two or more tabs.
   `:tabclose 2` (close tab 2). `:tabmove 3` reorders the current tab.
 - Each tab keeps its own splits and explorer visibility. Files are buffers —
   the same file can be visible in several tabs; edits stay in sync.
+
+### English spell checker
+
+Spell checking switches on automatically in prose files: Markdown, plain
+text, Git commit messages, reStructuredText, LaTeX, mail and AsciiDoc. The
+English word list ships with Neovim offline (`en.utf-8.spl`), so no download
+is needed. Misspelled words are underlined; use `z=` on a word for
+suggestions, `]s` / `[s` to jump between misspellings, and `zg` to add a word
+to your personal dictionary.
+
+- `<leader>sp` — toggle spell checking in the current window (works in code
+  files too; code filetypes stay off by default).
 
 ### Autocomplete and suggestions
 
@@ -351,8 +366,8 @@ NVF_VERSION=1.2.3 bash scripts/build-all.sh
 ```
 
 `NVF_VERSION` overrides the `version` field in
-`manifest/pins-locked.json` (currently `1.0.2`); when neither is set, the
-version falls back to `1.0.2`.
+`manifest/pins-locked.json` (currently `1.0.3`); when neither is set, the
+version falls back to `1.0.3`.
 
 ## Continuous deployment
 
@@ -360,12 +375,12 @@ Every push to `master` triggers `.github/workflows/build-deb.yml`, which on
 a clean Ubuntu 24.04 runner:
 
 1. installs host tooling (jq, gcc, libtalloc-dev, ...),
-2. resolves the package version (manifest `version`, currently `1.0.2`),
+2. resolves the package version (manifest `version`, currently `1.0.3`),
 3. builds proot (`scripts/build-proot.sh`, with a vendored-talloc fallback),
 4. restores the checksum-pinned download cache (keyed on
    `manifest/pins-locked.json`),
 5. runs `scripts/build-all.sh` (fetch + verify pins → 22.04 sandbox →
-   Tree-sitter parsers → stage → ELF audit → .deb → 24-check suite),
+   Tree-sitter parsers → stage → ELF audit → .deb → 25-check suite),
 6. uploads the .deb / SHA256SUMS / TEST-REPORT.md as run artifacts (named with
    the resolved version), and
 7. re-publishes them on the rolling **`continuous`** prerelease (the tag and
@@ -395,10 +410,10 @@ Before a release, update the `version` field in both
 `manifest/pins.json` and `manifest/pins-locked.json`, rebuild locally, then:
 
 ```sh
-git commit -am "Release v1.0.2"
-git tag -a v1.0.2 -m "nvim-forge 1.0.2"
+git commit -am "Release v1.0.3"
+git tag -a v1.0.3 -m "nvim-forge 1.0.3"
 git push origin master
-git push origin v1.0.2
+git push origin v1.0.3
 ```
 
 ## Known limitations

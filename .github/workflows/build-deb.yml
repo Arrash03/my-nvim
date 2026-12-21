@@ -1,7 +1,7 @@
 name: Build & Deploy .deb
 
 # Every push to master rebuilds the offline Neovim distribution from the
-# pinned manifest, runs the full 24-check acceptance suite inside the
+# pinned manifest, runs the full 25-check acceptance suite inside the
 # Ubuntu 22.04 proot sandbox, and re-publishes the .deb as a rolling
 # "continuous" GitHub Release (plus a build artifact for the run).
 #
@@ -17,9 +17,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Debian package version (e.g. 1.0.2)'
+        description: 'Debian package version (e.g. 1.0.3)'
         required: true
-        default: '1.0.2'
+        default: '1.0.3'
         type: string
 
 permissions:
@@ -62,7 +62,7 @@ jobs:
             publish=true
           else
             ver=$(jq -r '.version // empty' manifest/pins-locked.json)
-            [[ -n "$ver" ]] || ver=1.0.2
+            [[ -n "$ver" ]] || ver=1.0.3
             publish=false
           fi
 

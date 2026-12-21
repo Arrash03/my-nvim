@@ -4,8 +4,9 @@
   `find` ships with every normal Linux userland, so find_files works on a
   bare system.  live_grep prefers ripgrep when present; on systems without
   rg we fall back to grep(1) and populate the quickfix list, so the
-  mapping never silently breaks.  `<leader>ff` opens the selected file in a
-  new tab; <C-t> does the same in every picker.  quickfix/location lists use
+  mapping never silently breaks.  `<leader>ff` opens the selected file in the
+  current tab and `<leader>fF` opens it in a new tab; `<C-t>` opens a new tab
+  in every picker.  quickfix/location lists use
   forge.picker.open_entry_in_tab().
 ]]
 
@@ -52,16 +53,23 @@ require('telescope').setup({
 local map = vim.keymap.set
 local builtin = require('telescope.builtin')
 
--- `<leader>ff` opens the selected file in a new tab.  `<C-v>` / `<C-x>` still
--- open splits if that is what you want, and `<C-t>` remains as an explicit
--- alias for the tab action.  Telescope normally layers its defaults on top of
--- attach_mappings, so install the configured + built-in mappings ourselves and
--- only then override <CR>; returning false stops Telescope from re-applying
--- the defaults over the override.
-function M.find_files_in_tab(opts)
+-- File picker with a choice of where Enter opens the selection:
+--   <leader>ff  current tab  (<CR> opens here; <C-t> opens in a new tab)
+--   <leader>fF  new tab      (<CR> opens in a new tab; <C-t> also tabs)
+-- <C-v> / <C-x> still open splits, and Telescope's own mappings (<C-n>,
+-- <Tab>, normal-mode j/k, ...) are preserved.  Telescope layers its defaults
+-- on top of attach_mappings, so install the configured + built-in mappings
+-- ourselves and only then override <CR>; returning false stops Telescope from
+-- re-applying the defaults over the override.
+function M.find_files(opts)
+  opts = vim.deepcopy(opts or {})
+  local open_mode = opts.open or 'current'
+  opts.open = nil
+  local open_action = open_mode == 'tab'
+    and actions.select_tab or actions.select_default
   local defaults = require('telescope.mappings').default_mappings
   local configured = require('telescope.config').values.mappings or {}
-  builtin.find_files(vim.tbl_deep_extend('force', opts or {}, {
+  builtin.find_files(vim.tbl_deep_extend('force', opts, {
     attach_mappings = function(_, picker_map)
       local seen = {}
       local function apply(mode, key, action)
@@ -69,9 +77,9 @@ function M.find_files_in_tab(opts)
           vim.api.nvim_replace_termcodes(key, true, true, true)
         if not seen[id] then
           seen[id] = true
-          local opts = type(action) == 'table' and action.opts
+          local action_opts = type(action) == 'table' and action.opts
             and vim.deepcopy(action.opts) or nil
-          picker_map(mode, key, action, opts)
+          picker_map(mode, key, action, action_opts)
         end
       end
       for mode, keys in pairs(configured) do
@@ -81,15 +89,24 @@ function M.find_files_in_tab(opts)
         for key, action in pairs(keys) do apply(mode, key, action) end
       end
       -- Force the override even though the defaults above already mapped <CR>.
-      picker_map('i', '<CR>', actions.select_tab)
-      picker_map('n', '<CR>', actions.select_tab)
+      picker_map('i', '<CR>', open_action)
+      picker_map('n', '<CR>', open_action)
       return false
     end,
   }))
 end
 
-map('n', '<leader>ff', M.find_files_in_tab,
-  { desc = 'Find files (open in a new tab)' })
+-- Backwards-compatible helper: always open Enter's choice in a new tab.
+function M.find_files_in_tab(opts)
+  return M.find_files(vim.tbl_extend('force', opts or {}, { open = 'tab' }))
+end
+
+map('n', '<leader>ff', function()
+  M.find_files({ open = 'current' })
+end, { desc = 'Find files (Enter opens in current tab; <C-t> new tab)' })
+map('n', '<leader>fF', function()
+  M.find_files({ open = 'tab' })
+end, { desc = 'Find files (Enter opens in a new tab)' })
 map('n', '<leader>fb', builtin.buffers, { desc = 'Buffers' })
 map('n', '<leader>fh', builtin.help_tags, { desc = 'Help tags' })
 map('n', '<leader>fo', builtin.oldfiles, { desc = 'Recent files' })

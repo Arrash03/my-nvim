@@ -18,12 +18,12 @@ A complete, self-contained, **offline** Neovim distribution for Ubuntu
 
 | File | Size | Notes |
 |---|---|---|
-| `dist/nvim-forge_1.0.2_amd64.deb` | 290 MB | ~1.15 GiB installed |
+| `dist/nvim-forge_1.0.3_amd64.deb` | 290 MB | ~1.15 GiB installed |
 | `dist/SHA256SUMS` | — | checksum of the .deb |
 | `dist/TEST-REPORT.md` | — | offline acceptance results |
 
 SHA-256 of the .deb:
-`c163c72c1d2a06d903f972b16bca8ddc4bddabaf5b12a96e86e5749016cd3285`
+`d555c3412de1e90783584a773424306919d2946c3da6eb6568bd4e6546ef8550`
 
 Package metadata: `Depends: libc6 (>= 2.35), libgcc-s1, libstdc++6`,
 `Recommends: fontconfig`, `Architecture: amd64`. The only maintainer scripts
@@ -55,7 +55,7 @@ checksum files at fetch time). License texts of all 22 components ship in
 ## 4. Use / uninstall
 
 ```sh
-sudo dpkg -i nvim-forge_1.0.2_amd64.deb   # install
+sudo dpkg -i nvim-forge_1.0.3_amd64.deb   # install
 nvim-forge [file]                          # launch (Space = leader)
 sudo dpkg -r nvim-forge                    # remove (user state kept)
 ```
@@ -65,8 +65,10 @@ User state goes to `~/.local/state/nvim-forge`, `~/.cache/nvim-forge`,
 `~/.local/share/nvim-forge` — the bundle is read-only at runtime.
 
 Tabs work like editor groups: `nvim-forge -p f1 f2 f3` opens several files as
-tabs, `<leader>ff` opens the chosen file in a new tab, and `<C-t>` does the
-same in the explorer or other Telescope pickers. Because `rg` is deliberately
+tabs, `<leader>ff` opens the chosen file in the current tab (`<C-t>` opens a
+new tab), and `<leader>fF` opens the find-files picker with Enter opening a
+new tab. `<C-t>` opens tabs in the explorer or other Telescope pickers too.
+Because `rg` is deliberately
 not bundled, `<leader>fg`
 falls back to `grep(1)` + quickfix; `<C-t>` is therefore also mapped in
 quickfix/location-list buffers (including Git changes, diagnostics and LSP
@@ -117,6 +119,14 @@ in a bordered menu with kind/source labels; `<C-Space>` opens it explicitly,
 capabilities with every server. Acceptance T18 drives the real buffer source
 and asserts that a partial word returns the full identifier.
 
+English spell checking uses Neovim's bundled dictionary (`runtime/spell/
+en.utf-8.spl`, `spelllang=en_us`) so it works fully offline. It is enabled
+automatically for prose filetypes (Markdown, text, Git commit messages,
+reStructuredText, LaTeX, mail and AsciiDoc) and switched back off when a code
+file is shown in the same window; `<leader>sp` toggles it manually in any
+window. Acceptance T24 verifies the dictionary, spell detection, the
+filetype rule and the toggle.
+
 Command mode (`:`) has its own suggestion popup, powered by Neovim's wildmenu:
 the `CmdlineChanged` autocmd calls `wildtrigger()` so suggestions appear
 automatically while typing, with `wildmode=noselect:lastused,full` keeping the
@@ -152,10 +162,10 @@ Individual steps: `fetch.sh` (download+verify pins) → `sandbox.sh`
 (prepare Ubuntu 22.04 proot rootfses) → `build-parsers.sh` (compile
 grammars inside the 22.04 sandbox) → `stage.sh` (assemble /opt tree) →
 `check-elf.sh` (ldd + glibc ceilings) → `build-deb.sh` → `verify.sh`
-(24-check offline acceptance suite, writes `dist/TEST-REPORT.md`).
+(25-check offline acceptance suite, writes `dist/TEST-REPORT.md`).
 
 The version is read from `manifest/pins-locked.json` (`version`, currently
-`1.0.2`) and can be overridden with `NVF_VERSION`, e.g.
+`1.0.3`) and can be overridden with `NVF_VERSION`, e.g.
 `NVF_VERSION=1.2.3 bash scripts/build-all.sh`. The same override is used by
 GitHub Actions: `.github/workflows/build-deb.yml` accepts a manual `version`
 input and also triggers on `v<version>` tags. Explicit versions publish both
@@ -164,10 +174,10 @@ pushes only refresh `continuous`.
 
 Every pushed change bumps the patch component and gets a matching annotated
 `v<version>` tag. The first baseline release is `v1.0.0`; the versioning policy
-has been in force since `v1.0.1`; the current release is `v1.0.2`. Both
+has been in force since `v1.0.1`; the current release is `v1.0.3`. Both
 manifest files carry the authoritative version.
 
-## 6. Test results — 24/24 PASS
+## 6. Test results — 25/25 PASS
 
 Run in a pristine ubuntu-base-22.04.5 rootfs (see §8 for why proot):
 
@@ -188,12 +198,13 @@ Run in a pristine ubuntu-base-22.04.5 rootfs (see §8 for why proot):
 | T16 | batch-open many files from explorer in tabs (mark+`<leader>tm`, visual+`<C-t>`) |
 | T17 | Git Lens: auto cursor-line blame, blame text, signs, quickfix, `[g`/`]g` (fake-git stub) |
 | T18 | completion: LSP/snippet/buffer sources, mappings, live buffer suggestion |
-| T19 | search results open tabs: `<leader>ff` Enter + quickfix/location `<C-t>` |
+| T19 | search results: `<leader>ff` Enter current tab, `<C-t>`/`<leader>fF` new tab, quickfix/location `<C-t>` |
 | T20 | filtered grep: include/exclude globs produce the right quickfix matches |
 | T21 | indentation: literal tabs by default; Python/Lua/Markdown keep spaces |
 | T22 | command mode: auto-popup suggestions while typing commands/files |
 | T23 | final newline preserved (no newline added to files that lacked one) |
-| T24 | `dpkg -r` removes bundle+launcher; system nvim and user state kept |
+| T24 | English spell checker: bundled `en` dictionary, prose filetypes auto-on, `<leader>sp` toggle |
+| T25 | `dpkg -r` removes bundle+launcher; system nvim and user state kept |
 
 ELF audit ceilings: max `GLIBC_2.34`, max `GLIBCXX_3.4.21` — inside the
 Ubuntu 22.04 baseline (2.35 / 3.4.30). glibc/libstdc++ are never bundled;
