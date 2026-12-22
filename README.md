@@ -34,7 +34,7 @@ commits listed in `manifest/pins.json` / `manifest/pins-locked.json`.
 ## Install
 
 ```sh
-sudo dpkg -i nvim-forge_1.0.3_amd64.deb
+sudo dpkg -i nvim-forge_1.0.4_amd64.deb
 nvim-forge            # start the editor
 ```
 
@@ -82,7 +82,7 @@ particular home directory, and no root privileges are required to run it.
 | `<leader>d`     | show diagnostic details as a float           |
 | `<leader>ff`    | find files, Enter opens in the current tab (`<C-t>` new tab) |
 | `<leader>fF`    | find files, Enter opens in a new tab         |
-| `<leader>fg`    | live grep                                    |
+| `<leader>fg`    | live grep picker (ripgrep or grep fallback)  |
 | `<leader>sp`    | toggle English spell checker in this window  |
 | `<leader>fG`    | grep with include/exclude file filters       |
 | `<leader>gc`    | Git: list changed/untracked files            |
@@ -162,13 +162,18 @@ you have two or more tabs.
 - `<leader>ff`: type a name, then press `Enter` to open the selected file in
   the current tab, or `<C-t>` to open it in a new tab. `<leader>fF` is the same
   picker with `Enter` opening a new tab. `<C-v>`/`<C-x>` open a split instead.
-- From other Telescope pickers (`<leader>fg` with `rg`, `<leader>fb`, …):
-  select a file or text match and press `<C-t>` to open it in a new tab;
-  `<C-v>`/`<C-x>` open splits instead.
-- Text search without `rg` uses a quickfix list (`<leader>fg`). Put the cursor
-  on a match and press `<C-t>` to open that file at the matching line in a new
-  tab. The same key works in location lists, Git change lists, diagnostics,
-  and LSP reference lists.
+- `<leader>fg` live grep: type a pattern in the Telescope prompt to see
+  matching lines. `Enter` opens the match in the current tab; `<C-t>` opens
+  it in a new tab at the matching line; `<C-v>`/`<C-x>` open splits. When
+  `rg` is not installed the picker still looks the same and streams results
+  from system `grep -rn` instead.
+- From other Telescope pickers (`<leader>fb`, …): select a file or text match
+  and press `<C-t>` to open it in a new tab; `<C-v>`/`<C-x>` open splits
+  instead.
+- The offline `<leader>fG` fallback uses a quickfix list. Put the cursor on a
+  match and press `<C-t>` to open that file at the matching line in a new tab.
+  The same key works in location lists, Git change lists, diagnostics, and
+  LSP reference lists.
 - In an editor buffer: `<leader>t` for a new empty tab, `:tabnew file.c` for a
   specific file.
 - Switch: `gt` / `gT` (next / previous), `2gt` / `3gt` (go to tab number),
@@ -366,8 +371,8 @@ NVF_VERSION=1.2.3 bash scripts/build-all.sh
 ```
 
 `NVF_VERSION` overrides the `version` field in
-`manifest/pins-locked.json` (currently `1.0.3`); when neither is set, the
-version falls back to `1.0.3`.
+`manifest/pins-locked.json` (currently `1.0.4`); when neither is set, the
+version falls back to `1.0.4`.
 
 ## Continuous deployment
 
@@ -375,7 +380,7 @@ Every push to `master` triggers `.github/workflows/build-deb.yml`, which on
 a clean Ubuntu 24.04 runner:
 
 1. installs host tooling (jq, gcc, libtalloc-dev, ...),
-2. resolves the package version (manifest `version`, currently `1.0.3`),
+2. resolves the package version (manifest `version`, currently `1.0.4`),
 3. builds proot (`scripts/build-proot.sh`, with a vendored-talloc fallback),
 4. restores the checksum-pinned download cache (keyed on
    `manifest/pins-locked.json`),
@@ -410,10 +415,10 @@ Before a release, update the `version` field in both
 `manifest/pins.json` and `manifest/pins-locked.json`, rebuild locally, then:
 
 ```sh
-git commit -am "Release v1.0.3"
-git tag -a v1.0.3 -m "nvim-forge 1.0.3"
+git commit -am "Release v1.0.4"
+git tag -a v1.0.4 -m "nvim-forge 1.0.4"
 git push origin master
-git push origin v1.0.3
+git push origin v1.0.4
 ```
 
 ## Known limitations

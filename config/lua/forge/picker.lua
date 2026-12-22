@@ -11,6 +11,10 @@
 ]]
 
 local actions = require('telescope.actions')
+local finders = require('telescope.finders')
+local make_entry = require('telescope.make_entry')
+local pickers_new = require('telescope.pickers')
+local sorters = require('telescope.sorters')
 local M = {}
 
 require('telescope').setup({
@@ -161,18 +165,50 @@ local function run_grep(pattern, include, exclude)
   end
 end
 
-local function grep_args()
-  if vim.fn.executable('rg') == 1 then
-    return builtin.live_grep
-  end
-  -- Fallback: grep -rn over the cwd, results to the quickfix list.
-  return function()
-    local pattern = vim.fn.input('Grep pattern: ')
-    if pattern == '' then
-      return
+-- Live grep picker using grep(1) when ripgrep is not installed.  The prompt
+-- re-runs grep on every keystroke and streams results into Telescope, so the
+-- interaction matches builtin.live_grep: <CR> opens the match in the current
+-- tab, <C-t> opens it in a new tab (configured Telescope mappings).
+function M.grep_picker(opts)
+  opts = opts or {}
+  local cwd = opts.cwd or vim.uv.cwd()
+  local base_args = {
+    '-rnI', '--color=never',
+    '--exclude-dir=.git', '--exclude-dir=node_modules',
+    '--exclude-dir=target', '--exclude-dir=__pycache__',
+  }
+  local finder = finders.new_job(function(prompt)
+    if not prompt or prompt == '' then
+      return nil
     end
-    run_grep(pattern)
+    local argv = { 'grep' }
+    vim.list_extend(argv, base_args)
+    vim.list_extend(argv, { '-e', prompt, '.' })
+    return argv
+  end, make_entry.gen_from_vimgrep({ __inverted = true, cwd = cwd }), nil, cwd)
+
+  local conf = require('telescope.config').values
+  pickers_new.new(opts, {
+    prompt_title = 'Live Grep (grep)',
+    finder = finder,
+    previewer = conf.grep_previewer(opts),
+    sorter = sorters.highlighter_only(opts),
+    attach_mappings = function(_, picker_map)
+      picker_map('i', '<C-t>', actions.select_tab)
+      picker_map('n', '<C-t>', actions.select_tab)
+      return true
+    end,
+  }):find()
+end
+
+--- `<leader>fg`: ripgrep live_grep when rg is available, otherwise the grep(1)
+--- Telescope picker.  Set opts.force_grep to exercise the fallback.
+function M.live_grep(opts)
+  opts = opts or {}
+  if vim.fn.executable('rg') == 1 and not opts.force_grep then
+    return builtin.live_grep(opts)
   end
+  return M.grep_picker(opts)
 end
 
 --- Search with optional include/exclude file globs.
@@ -215,7 +251,8 @@ function M.grep_with_filters(opts)
   end
 end
 
-map('n', '<leader>fg', grep_args(), { desc = 'Live grep (rg or grep fallback)' })
+map('n', '<leader>fg', function() M.live_grep() end,
+  { desc = 'Live grep picker (rg or grep fallback)' })
 map('n', '<leader>fG', function() M.grep_with_filters() end,
   { desc = 'Grep with include/exclude filters' })
 

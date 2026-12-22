@@ -24,7 +24,7 @@
 #   T17  Git Lens: auto current-line blame, inline blame, changes (fake git)
 #   T18  completion: LSP/buffer/snippet sources, mappings, real buffer suggestion
 #   T19  search results: <leader>ff Enter current tab, <C-t>/<leader>fF new tab; quickfix <C-t>
-#   T20  filtered grep: include/exclude globs on the offline grep fallback
+#   T20  grep filters + <leader>fg grep-backed picker (Enter current tab, <C-t> new tab)
 #   T21  indentation: literal tabs by default; Python/Lua/Markdown keep spaces
 #   T22  command-line suggestions: popup while typing :commands and file names
 #   T23  final newline: don't add one to files that lacked it; keep normal EOL
@@ -36,7 +36,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 VERSION=$(jqv '.version // empty')
-[[ -n "$VERSION" ]] || VERSION=1.0.3
+[[ -n "$VERSION" ]] || VERSION=1.0.4
 DEB="$DIST_DIR/nvim-forge_${VERSION}_amd64.deb"
 REPORT="$DIST_DIR/TEST-REPORT.md"
 T="$ROOTFS_TEST"
@@ -341,7 +341,7 @@ fi
 sroot /usr/bin/nvim-forge --headless --cmd 'set nomore' \
   "$WORK/search-tabs.txt" -c 'luafile /nvf-build/tests/grep_filters.lua'
 if [[ $RC -eq 0 ]] && have NVF-GREP-FILTERS-OK && ! have NVF-GREP-FILTERS-FAIL; then
-  row PASS T20 "grep filters: include/exclude globs select the right files"
+  row PASS T20 "grep filters + <leader>fg grep picker (Enter current tab, <C-t> new tab)"
 else
   row FAIL T20 "grep include/exclude filters" "rc=$RC ${OUT//$'\n'/ }"
 fi

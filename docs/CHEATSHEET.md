@@ -80,7 +80,7 @@ Extras that work without keymaps:
 | `<leader>fF` | n | find files; Enter opens in a new tab |
 | `<leader>fo` | n | recent files |
 | `<leader>fb` | n | open buffers (MRU sorted) |
-| `<leader>fg` | n | live grep (ripgrep; falls back to grep → quickfix) |
+| `<leader>fg` | n | live grep picker; Enter current tab, `<C-t>` new tab (ripgrep or system grep) |
 | `<leader>fG` | n | grep with include/exclude file globs |
 | `<leader>fs` | n | document symbols (outline of current file) |
 | `<leader>fd` | n | diagnostics picker (all buffers) |

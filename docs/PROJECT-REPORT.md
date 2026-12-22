@@ -18,12 +18,12 @@ A complete, self-contained, **offline** Neovim distribution for Ubuntu
 
 | File | Size | Notes |
 |---|---|---|
-| `dist/nvim-forge_1.0.3_amd64.deb` | 290 MB | ~1.15 GiB installed |
+| `dist/nvim-forge_1.0.4_amd64.deb` | 289 MB | ~1.15 GiB installed |
 | `dist/SHA256SUMS` | — | checksum of the .deb |
 | `dist/TEST-REPORT.md` | — | offline acceptance results |
 
 SHA-256 of the .deb:
-`d555c3412de1e90783584a773424306919d2946c3da6eb6568bd4e6546ef8550`
+`eb7ae42293b360e5e68144b0f746bf9958d84e9eb0156dc5e98d03847efa0de6`
 
 Package metadata: `Depends: libc6 (>= 2.35), libgcc-s1, libstdc++6`,
 `Recommends: fontconfig`, `Architecture: amd64`. The only maintainer scripts
@@ -55,7 +55,7 @@ checksum files at fetch time). License texts of all 22 components ship in
 ## 4. Use / uninstall
 
 ```sh
-sudo dpkg -i nvim-forge_1.0.3_amd64.deb   # install
+sudo dpkg -i nvim-forge_1.0.4_amd64.deb   # install
 nvim-forge [file]                          # launch (Space = leader)
 sudo dpkg -r nvim-forge                    # remove (user state kept)
 ```
@@ -69,10 +69,13 @@ tabs, `<leader>ff` opens the chosen file in the current tab (`<C-t>` opens a
 new tab), and `<leader>fF` opens the find-files picker with Enter opening a
 new tab. `<C-t>` opens tabs in the explorer or other Telescope pickers too.
 Because `rg` is deliberately
-not bundled, `<leader>fg`
-falls back to `grep(1)` + quickfix; `<C-t>` is therefore also mapped in
-quickfix/location-list buffers (including Git changes, diagnostics and LSP
-reference lists) so the offline search path has the same behavior.
+not bundled, `<leader>fg` uses a Telescope live-grep picker backed by system
+`grep -rn` when `rg` is absent: the prompt streams matches live, `Enter`
+opens the match in the current tab and `<C-t>` opens it in a new tab at the
+matching line. `<leader>fG`'s offline fallback still fills the quickfix list;
+`<C-t>` is also mapped in quickfix/location-list buffers (including Git
+changes, diagnostics and LSP reference lists) so the offline search path has
+the same behavior.
 To open **many files from the explorer at once**, mark them with `m` and press
 `<leader>tm`, or visually select them with `v`/`V` and press `<C-t>`; each
 file gets its own tab while the tree stays open. `<leader>t` opens an empty
@@ -165,7 +168,7 @@ grammars inside the 22.04 sandbox) → `stage.sh` (assemble /opt tree) →
 (25-check offline acceptance suite, writes `dist/TEST-REPORT.md`).
 
 The version is read from `manifest/pins-locked.json` (`version`, currently
-`1.0.3`) and can be overridden with `NVF_VERSION`, e.g.
+`1.0.4`) and can be overridden with `NVF_VERSION`, e.g.
 `NVF_VERSION=1.2.3 bash scripts/build-all.sh`. The same override is used by
 GitHub Actions: `.github/workflows/build-deb.yml` accepts a manual `version`
 input and also triggers on `v<version>` tags. Explicit versions publish both
@@ -174,7 +177,7 @@ pushes only refresh `continuous`.
 
 Every pushed change bumps the patch component and gets a matching annotated
 `v<version>` tag. The first baseline release is `v1.0.0`; the versioning policy
-has been in force since `v1.0.1`; the current release is `v1.0.3`. Both
+has been in force since `v1.0.1`; the current release is `v1.0.4`. Both
 manifest files carry the authoritative version.
 
 ## 6. Test results — 25/25 PASS
@@ -199,7 +202,7 @@ Run in a pristine ubuntu-base-22.04.5 rootfs (see §8 for why proot):
 | T17 | Git Lens: auto cursor-line blame, blame text, signs, quickfix, `[g`/`]g` (fake-git stub) |
 | T18 | completion: LSP/snippet/buffer sources, mappings, live buffer suggestion |
 | T19 | search results: `<leader>ff` Enter current tab, `<C-t>`/`<leader>fF` new tab, quickfix/location `<C-t>` |
-| T20 | filtered grep: include/exclude globs produce the right quickfix matches |
+| T20 | grep filters + `<leader>fg` grep-backed Telescope picker (Enter current tab, `<C-t>` new tab) |
 | T21 | indentation: literal tabs by default; Python/Lua/Markdown keep spaces |
 | T22 | command mode: auto-popup suggestions while typing commands/files |
 | T23 | final newline preserved (no newline added to files that lacked one) |

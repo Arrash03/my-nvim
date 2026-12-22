@@ -1,5 +1,5 @@
 {
-  "version": "1.0.3",
+  "version": "1.0.4",
   "_comment": "Pinned upstream artifacts for nvim-forge. sha256 == null means 'self-pinned': scripts/fetch.sh records the computed digest in pins-locked.json on first fetch and verifies it on every later fetch. Artifacts with upstream checksums (node, rust) are additionally verified against the upstream checksum files at fetch time.",
   "format": 1,
   "target": {
