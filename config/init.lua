@@ -12,7 +12,8 @@
     * Plugins are *vendored directories* on the runtimepath.  There is no
       plugin manager, no bootstrap step and no network access at startup:
       Neovim's own plugin loading phase sources each vendored plugin's
-      plugin/ scripts after init.lua finishes.  This is deliberate --
+      plugin/ scripts (and after/plugin/ scripts) after init.lua finishes.
+      This is deliberate --
       lazy.nvim was rejected because it requires `git` and tries to
       install missing plugins on first start, which violates the offline
       self-containment requirement.
@@ -46,6 +47,17 @@ end
 table.sort(names)
 for i = #names, 1, -1 do
   vim.opt.runtimepath:prepend(plugins_dir .. '/' .. names[i])
+end
+
+-- A plugin's after/ directory is a separate 'runtimepath' entry following
+-- Vim's load-order convention: after/plugin scripts run after normal plugin
+-- scripts.  Vendored plugins rely on this (cmp-buffer and cmp-nvim-lsp
+-- register their nvim-cmp sources in after/plugin), so append each one.
+for _, name in ipairs(names) do
+  local after_dir = plugins_dir .. '/' .. name .. '/after'
+  if vim.fn.isdirectory(after_dir) == 1 then
+    vim.opt.runtimepath:append(after_dir)
+  end
 end
 
 -- Core modules (each is a small, self-contained Lua module) ---------------

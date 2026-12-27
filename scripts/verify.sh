@@ -22,7 +22,7 @@
 #   T15  icon support: Symbols Nerd Font + fontconfig fallback rule
 #   T16  batch-open many files from the explorer, one tab each (marks + visual)
 #   T17  Git Lens: auto current-line blame, inline blame, changes (fake git)
-#   T18  completion: LSP/buffer/snippet sources, mappings, real buffer suggestion
+#   T18  insert-mode suggestions: sources registered, menu opens, snippet expands
 #   T19  search results: <leader>ff Enter current tab, <C-t>/<leader>fF new tab; quickfix <C-t>
 #   T20  grep filters + <leader>fg grep-backed picker (Enter current tab, <C-t> new tab)
 #   T21  indentation: literal tabs by default; Python/Lua/Markdown keep spaces
@@ -36,7 +36,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 VERSION=$(jqv '.version // empty')
-[[ -n "$VERSION" ]] || VERSION=1.0.4
+[[ -n "$VERSION" ]] || VERSION=1.0.5
 DEB="$DIST_DIR/nvim-forge_${VERSION}_amd64.deb"
 REPORT="$DIST_DIR/TEST-REPORT.md"
 T="$ROOTFS_TEST"
@@ -323,7 +323,7 @@ sroot /bin/bash -c 'printf "placeholder\n" > '"$WORK"'/completion.txt; printf "p
 sroot /usr/bin/nvim-forge --headless --cmd 'set nomore' \
   "$WORK/completion.txt" -c 'luafile /nvf-build/tests/completion.lua'
 if [[ $RC -eq 0 ]] && have NVF-COMPLETION-OK && ! have NVF-COMPLETION-FAIL; then
-  row PASS T18 "completion: LSP+snippet+buffer sources, mappings, live buffer suggestion"
+  row PASS T18 "insert-mode suggestions: sources registered, auto menu, word accept, snippet expand"
 else
   row FAIL T18 "completion / suggestions" "rc=$RC ${OUT//$'\n'/ }"
 fi

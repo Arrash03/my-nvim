@@ -18,12 +18,12 @@ A complete, self-contained, **offline** Neovim distribution for Ubuntu
 
 | File | Size | Notes |
 |---|---|---|
-| `dist/nvim-forge_1.0.4_amd64.deb` | 289 MB | ~1.15 GiB installed |
+| `dist/nvim-forge_1.0.5_amd64.deb` | 289 MB | ~1.15 GiB installed |
 | `dist/SHA256SUMS` | — | checksum of the .deb |
 | `dist/TEST-REPORT.md` | — | offline acceptance results |
 
 SHA-256 of the .deb:
-`eb7ae42293b360e5e68144b0f746bf9958d84e9eb0156dc5e98d03847efa0de6`
+`9a212c8cc313ff1c54b177c38b73e4d61e6781d17f650691682c68681af5edaf`
 
 Package metadata: `Depends: libc6 (>= 2.35), libgcc-s1, libstdc++6`,
 `Recommends: fontconfig`, `Architecture: amd64`. The only maintainer scripts
@@ -55,7 +55,7 @@ checksum files at fetch time). License texts of all 22 components ship in
 ## 4. Use / uninstall
 
 ```sh
-sudo dpkg -i nvim-forge_1.0.4_amd64.deb   # install
+sudo dpkg -i nvim-forge_1.0.5_amd64.deb   # install
 nvim-forge [file]                          # launch (Space = leader)
 sudo dpkg -r nvim-forge                    # remove (user state kept)
 ```
@@ -115,12 +115,16 @@ highlights changed files. Without git these commands are safe no-ops, so the
 "no git required on target" guarantee is preserved.
 
 Completion is nvim-cmp with LSP, LuaSnip/friendly-snippets and current-buffer
-sources, plus a secondary buffer source for short words. Suggestions are shown
-in a bordered menu with kind/source labels; `<C-Space>` opens it explicitly,
-`<Tab>`/`<S-Tab>` navigate, and `<CR>` accepts the first item even with
-`completeopt=noselect`. `cmp_nvim_lsp` registers snippet-capable completion
-capabilities with every server. Acceptance T18 drives the real buffer source
-and asserts that a partial word returns the full identifier.
+sources (`completion.autocomplete = { TextChanged }`), plus vendor `after/`
+directories on `runtimepath` so cmp-nvim-lsp and cmp-buffer actually register
+their sources. A small built-in LuaSnip source completes snippet triggers and
+expands them on confirm. Suggestions open automatically while typing in
+insert mode and are shown in a bordered menu with kind/source labels;
+`<C-Space>` opens it explicitly, `<Tab>`/`<S-Tab>` navigate, and `<CR>` accepts
+the first item even with `completeopt=noselect`. `cmp_nvim_lsp` registers
+snippet-capable completion capabilities with every server. Acceptance T18
+verifies source registration, simulates real insert-mode typing, asserts that
+the menu opens with the full identifier, accepts it, and expands a snippet.
 
 English spell checking uses Neovim's bundled dictionary (`runtime/spell/
 en.utf-8.spl`, `spelllang=en_us`) so it works fully offline. It is enabled
@@ -168,7 +172,7 @@ grammars inside the 22.04 sandbox) → `stage.sh` (assemble /opt tree) →
 (25-check offline acceptance suite, writes `dist/TEST-REPORT.md`).
 
 The version is read from `manifest/pins-locked.json` (`version`, currently
-`1.0.4`) and can be overridden with `NVF_VERSION`, e.g.
+`1.0.5`) and can be overridden with `NVF_VERSION`, e.g.
 `NVF_VERSION=1.2.3 bash scripts/build-all.sh`. The same override is used by
 GitHub Actions: `.github/workflows/build-deb.yml` accepts a manual `version`
 input and also triggers on `v<version>` tags. Explicit versions publish both
@@ -177,7 +181,7 @@ pushes only refresh `continuous`.
 
 Every pushed change bumps the patch component and gets a matching annotated
 `v<version>` tag. The first baseline release is `v1.0.0`; the versioning policy
-has been in force since `v1.0.1`; the current release is `v1.0.4`. Both
+has been in force since `v1.0.1`; the current release is `v1.0.5`. Both
 manifest files carry the authoritative version.
 
 ## 6. Test results — 25/25 PASS
@@ -200,7 +204,7 @@ Run in a pristine ubuntu-base-22.04.5 rootfs (see §8 for why proot):
 | T15 | icons: Symbols Nerd Font + fontconfig fallback installed; explorer uses nerd glyphs |
 | T16 | batch-open many files from explorer in tabs (mark+`<leader>tm`, visual+`<C-t>`) |
 | T17 | Git Lens: auto cursor-line blame, blame text, signs, quickfix, `[g`/`]g` (fake-git stub) |
-| T18 | completion: LSP/snippet/buffer sources, mappings, live buffer suggestion |
+| T18 | insert-mode suggestions: sources registered, auto menu while typing, word accept, snippet expand |
 | T19 | search results: `<leader>ff` Enter current tab, `<C-t>`/`<leader>fF` new tab, quickfix/location `<C-t>` |
 | T20 | grep filters + `<leader>fg` grep-backed Telescope picker (Enter current tab, `<C-t>` new tab) |
 | T21 | indentation: literal tabs by default; Python/Lua/Markdown keep spaces |

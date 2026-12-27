@@ -34,7 +34,7 @@ commits listed in `manifest/pins.json` / `manifest/pins-locked.json`.
 ## Install
 
 ```sh
-sudo dpkg -i nvim-forge_1.0.4_amd64.deb
+sudo dpkg -i nvim-forge_1.0.5_amd64.deb
 nvim-forge            # start the editor
 ```
 
@@ -197,10 +197,11 @@ to your personal dictionary.
 
 ### Autocomplete and suggestions
 
-Completion starts automatically while you type, using (in order) **language
-server suggestions**, **snippets**, and **words from the current buffer**.
-Suggestions appear in a bordered menu with a kind label (`fn`, `var`, `cls`, …)
-and a source label (`LSP`, `Snip`, `Buf`).
+Suggestions open automatically as you type in insert mode, using (in order)
+**language server suggestions**, **snippet triggers**, and **words already in
+the current buffer** (buffer words appear from 2 characters). The menu has a
+bordered window with a kind label (`fn`, `var`, `cls`, …) and a source label
+(`LSP`, `Snip`, `Buf`); accepting a snippet entry expands it with LuaSnip.
 
 - `<C-Space>` — open the suggestion menu explicitly
 - `<Tab>` / `<S-Tab>` — next / previous suggestion, or expand/jump snippets
@@ -371,8 +372,8 @@ NVF_VERSION=1.2.3 bash scripts/build-all.sh
 ```
 
 `NVF_VERSION` overrides the `version` field in
-`manifest/pins-locked.json` (currently `1.0.4`); when neither is set, the
-version falls back to `1.0.4`.
+`manifest/pins-locked.json` (currently `1.0.5`); when neither is set, the
+version falls back to `1.0.5`.
 
 ## Continuous deployment
 
@@ -380,7 +381,7 @@ Every push to `master` triggers `.github/workflows/build-deb.yml`, which on
 a clean Ubuntu 24.04 runner:
 
 1. installs host tooling (jq, gcc, libtalloc-dev, ...),
-2. resolves the package version (manifest `version`, currently `1.0.4`),
+2. resolves the package version (manifest `version`, currently `1.0.5`),
 3. builds proot (`scripts/build-proot.sh`, with a vendored-talloc fallback),
 4. restores the checksum-pinned download cache (keyed on
    `manifest/pins-locked.json`),
@@ -415,10 +416,10 @@ Before a release, update the `version` field in both
 `manifest/pins.json` and `manifest/pins-locked.json`, rebuild locally, then:
 
 ```sh
-git commit -am "Release v1.0.4"
-git tag -a v1.0.4 -m "nvim-forge 1.0.4"
+git commit -am "Release v1.0.5"
+git tag -a v1.0.5 -m "nvim-forge 1.0.5"
 git push origin master
-git push origin v1.0.4
+git push origin v1.0.5
 ```
 
 ## Known limitations

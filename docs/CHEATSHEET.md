@@ -262,7 +262,7 @@ exit with `<CR>`. Sources: friendly-snippets (bundled) + nvim-forge extras:
 
 | Keys | Action |
 |---|---|
-| *(automatic)* | menu opens as you type |
+| *(automatic)* | menu opens as you type (buffer words from 2 characters) |
 | `<C-Space>` | open the suggestion menu explicitly |
 | `<Tab>` / `<S-Tab>` | next / previous item; or snippet jump; or plain tab |
 | `<CR>` | accept the first suggestion (newline when menu closed) |
@@ -271,7 +271,8 @@ exit with `<CR>`. Sources: friendly-snippets (bundled) + nvim-forge extras:
 | `<C-d>` / `<C-f>` | scroll docs window down / up |
 
 Sources: LSP first, then snippets, then buffer words (min 2 chars). Each entry
-shows a kind (`fn`, `var`, `cls`, …) and source (`LSP`, `Snip`, `Buf`).
+shows a kind (`fn`, `var`, `cls`, …) and source (`LSP`, `Snip`, `Buf`);
+accepting a snippet trigger from the menu expands it with LuaSnip.
 `/` and `?` searches also get buffer-word completion.
 
 ## 7. Terminal + misc

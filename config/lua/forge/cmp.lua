@@ -49,7 +49,13 @@ cmp.setup({
       return item
     end,
   },
-  completion = { autocompletion = true },
+  -- nvim-cmp's key is `completion.autocomplete` (list of trigger events).
+  -- TextChanged fires on every typed character, so buffer/LSP/snippet
+  -- suggestions open automatically while typing in insert mode.
+  completion = {
+    autocomplete = { cmp.TriggerEvent.TextChanged },
+    keyword_length = 1,
+  },
   mapping = cmp.mapping.preset.insert({
     ['<C-Space>'] = cmp.mapping.complete(),
     ['<Tab>'] = cmp.mapping(function(fallback)
@@ -95,6 +101,54 @@ cmp.setup({
     fetching_timeout = 500,
   },
 })
+
+-- LuaSnip completion source -------------------------------------------------
+-- The upstream cmp_luasnip plugin is not bundled, so register a tiny native
+-- source for the snippets already loaded by LuaSnip (friendly-snippets +
+-- nvim-forge originals).  It completes snippet triggers; on confirm the
+-- trigger text is inserted first and then expanded by LuaSnip below.
+local snippet_source = {}
+snippet_source.new = function()
+  return setmetatable({}, { __index = snippet_source })
+end
+
+snippet_source.complete = function(_, params, callback)
+  local items, seen = {}, {}
+  local bufnr = params.context.bufnr or vim.api.nvim_get_current_buf()
+  local ft = vim.bo[bufnr].filetype
+  local ok, snippets = pcall(luasnip.get_snippets, ft)
+  if ok then
+    for _, snip in ipairs(snippets or {}) do
+      local trigger = snip.trigger
+      if trigger and trigger ~= '' and not seen[trigger] then
+        seen[trigger] = true
+        items[#items + 1] = {
+          word = trigger,
+          label = trigger,
+          kind = cmp.lsp.CompletionItemKind.Snippet,
+          insertText = trigger,
+          filterText = trigger,
+          sortText = trigger,
+        }
+      end
+    end
+  end
+  callback({ items = items })
+end
+
+cmp.register_source('luasnip', snippet_source.new())
+
+cmp.event:on('confirm_done', function(evt)
+  local entry = evt.entry
+  if entry and entry.source and entry.source.name == 'luasnip' then
+    vim.schedule(function()
+      local ok, ls = pcall(require, 'luasnip')
+      if ok and ls.expandable() then
+        ls.expand()
+      end
+    end)
+  end
+end)
 
 -- Slash-search: buffer words only (unobtrusive).
 cmp.setup.cmdline({ '/', '?' }, {
