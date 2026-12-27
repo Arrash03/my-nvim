@@ -6,7 +6,8 @@
   rg we fall back to grep(1) and populate the quickfix list, so the
   mapping never silently breaks.  `<leader>ff` opens the selected file in the
   current tab and `<leader>fF` opens it in a new tab; `<C-t>` opens a new tab
-  in every picker.  quickfix/location lists use
+  in every picker.  `<leader>fp` / `:NVFSearchPath` scopes live grep to a
+  chosen directory or file.  quickfix/location lists use
   forge.picker.open_entry_in_tab().
 ]]
 
@@ -134,9 +135,28 @@ local function normalize_globs(value)
   return value or {}
 end
 
-function M.build_grep_command(pattern, include, exclude)
+local function normalize_search_path(path)
+  if type(path) ~= 'string' or vim.trim(path) == '' then return nil end
+  local raw = vim.trim(path)
+  -- Expand ~ only; vim.fn.expand() splits on spaces and expands wildcards,
+  -- which breaks legitimate directory names containing spaces.
+  if raw:sub(1, 1) == '~' then
+    raw = vim.fn.expand(raw)
+  end
+  local abs = vim.fn.fnamemodify(raw, ':p')
+  abs = vim.fs.normalize(abs)
+  local is_dir = vim.fn.isdirectory(abs) == 1
+  local is_file = vim.fn.filereadable(abs) == 1
+  if not is_dir and not is_file then return nil end
+  if is_dir and abs ~= '/' then
+    abs = abs:gsub('/+$', '')
+  end
+  return abs, is_dir and 'dir' or 'file'
+end
+
+function M.build_grep_command(pattern, include, exclude, path)
   local cmd = {
-    'grep', '-rn', '--binary-files=without-match',
+    'grep', '-rnH', '--binary-files=without-match',
     '--exclude-dir=.git', '--exclude-dir=node_modules',
     '--exclude-dir=target',
   }
@@ -150,14 +170,20 @@ function M.build_grep_command(pattern, include, exclude)
       cmd[#cmd + 1] = '--exclude=' .. glob
     end
   end
-  vim.list_extend(cmd, { '--', pattern, '.' })
+  local target = path
+  if target == nil or target == '' then target = '.' end
+  vim.list_extend(cmd, { '--', pattern, target })
   return cmd
 end
 
-local function run_grep(pattern, include, exclude)
+local function run_grep(pattern, include, exclude, path)
+  local target = path
+  if target == nil or target == '' then target = '.' end
   local lines = vim.fn.systemlist(
-    M.build_grep_command(pattern, include, exclude))
-  vim.fn.setqflist({}, ' ', { title = 'grep: ' .. pattern, lines = lines })
+    M.build_grep_command(pattern, include, exclude, target))
+  local title = 'grep: ' .. pattern
+  if target ~= '.' then title = title .. ' in ' .. target end
+  vim.fn.setqflist({}, ' ', { title = title, lines = lines })
   if vim.fn.getqflist({ size = 0 }).size == 0 then
     vim.notify('No matches for: ' .. pattern, vim.log.levels.INFO)
   else
@@ -165,15 +191,54 @@ local function run_grep(pattern, include, exclude)
   end
 end
 
+-- Resolve Telescope search_dirs into a working directory and grep targets.
+-- A single directory/file target uses its own directory as the job cwd so
+-- results display clean relative paths; multiple targets stay absolute.
+local function resolve_search_targets(search_dirs, cwd)
+  if not search_dirs or #search_dirs == 0 then
+    return cwd, { '.' }, nil
+  end
+  local abs_paths, kinds = {}, {}
+  for _, p in ipairs(search_dirs) do
+    local abs, kind = normalize_search_path(p)
+    if abs then
+      abs_paths[#abs_paths + 1] = abs
+      kinds[#kinds + 1] = kind
+    end
+  end
+  if #abs_paths == 0 then
+    return cwd, { '.' }, nil
+  end
+  local label = vim.fn.fnamemodify(abs_paths[1], ':~:.')
+  if label == '' then label = abs_paths[1] end
+  if #abs_paths > 1 then
+    label = label .. ' (+' .. (#abs_paths - 1) .. ')'
+  end
+  if #abs_paths == 1 and kinds[1] == 'dir' then
+    return abs_paths[1], { '.' }, label
+  end
+  if #abs_paths == 1 and kinds[1] == 'file' then
+    return vim.fn.fnamemodify(abs_paths[1], ':h'),
+      { vim.fn.fnamemodify(abs_paths[1], ':t') }, label
+  end
+  return cwd, abs_paths, label
+end
+
 -- Live grep picker using grep(1) when ripgrep is not installed.  The prompt
 -- re-runs grep on every keystroke and streams results into Telescope, so the
 -- interaction matches builtin.live_grep: <CR> opens the match in the current
 -- tab, <C-t> opens it in a new tab (configured Telescope mappings).
+-- opts.search_dirs (also understood by builtin.live_grep) restricts the
+-- search to one or more files/directories.
 function M.grep_picker(opts)
-  opts = opts or {}
+  opts = vim.deepcopy(opts or {})
+  local search_dirs = opts.search_dirs
+  opts.search_dirs = nil
   local cwd = opts.cwd or vim.uv.cwd()
+  local picker_cwd, targets, target_label =
+    resolve_search_targets(search_dirs, cwd)
   local base_args = {
-    '-rnI', '--color=never',
+    '-rnIH', '--color=never',
     '--exclude-dir=.git', '--exclude-dir=node_modules',
     '--exclude-dir=target', '--exclude-dir=__pycache__',
   }
@@ -183,13 +248,18 @@ function M.grep_picker(opts)
     end
     local argv = { 'grep' }
     vim.list_extend(argv, base_args)
-    vim.list_extend(argv, { '-e', prompt, '.' })
+    vim.list_extend(argv, { '-e', prompt })
+    vim.list_extend(argv, targets)
     return argv
-  end, make_entry.gen_from_vimgrep({ __inverted = true, cwd = cwd }), nil, cwd)
+  end, make_entry.gen_from_vimgrep({
+    __inverted = true, cwd = picker_cwd,
+  }), nil, picker_cwd)
 
+  local title = 'Live Grep (grep)'
+  if target_label then title = title .. ' — ' .. target_label end
   local conf = require('telescope.config').values
   pickers_new.new(opts, {
-    prompt_title = 'Live Grep (grep)',
+    prompt_title = title,
     finder = finder,
     previewer = conf.grep_previewer(opts),
     sorter = sorters.highlighter_only(opts),
@@ -203,6 +273,7 @@ end
 
 --- `<leader>fg`: ripgrep live_grep when rg is available, otherwise the grep(1)
 --- Telescope picker.  Set opts.force_grep to exercise the fallback.
+--- opts.search_dirs restricts the search to specific directories/files.
 function M.live_grep(opts)
   opts = opts or {}
   if vim.fn.executable('rg') == 1 and not opts.force_grep then
@@ -211,13 +282,41 @@ function M.live_grep(opts)
   return M.grep_picker(opts)
 end
 
---- Search with optional include/exclude file globs.
+--- `<leader>fp` / `:NVFSearchPath`: ask for a directory or file path, then
+--- open the live grep picker scoped to that path.  With rg this uses
+--- live_grep's search_dirs; without rg the grep(1) picker runs inside the
+--- chosen directory (or searches the chosen file).
+---@param opts? { path?: string, force_grep?: boolean }
+function M.search_path(opts)
+  opts = vim.deepcopy(opts or {})
+  local path = opts.path
+  if path == nil then
+    local default = vim.fn.expand('%:p:h')
+    if default == nil or default == '' then default = vim.uv.cwd() end
+    path = vim.fn.input('Search in path (directory or file): ',
+      default, 'file')
+    if path == nil then return end
+    path = vim.trim(path)
+    if path == '' then return end
+  end
+  local abs = normalize_search_path(path)
+  if not abs then
+    vim.notify('nvim-forge: not a file or directory: ' .. tostring(path),
+      vim.log.levels.WARN)
+    return
+  end
+  opts.path = nil
+  opts.search_dirs = { abs }
+  return M.live_grep(opts)
+end
+
+--- Search with optional include/exclude file globs and an optional path.
 ---
 --- With ripgrep installed this opens Telescope live_grep with rg --glob
---- arguments.  On the offline target (no rg) it runs grep(1) and fills the
---- quickfix list, using --include/--exclude (and --exclude-dir for a glob
---- ending in "/").
----@param opts? { pattern?: string, include?: string|string[], exclude?: string|string[], force_grep?: boolean }
+--- arguments (and search_dirs when path is given).  On the offline target
+--- (no rg) it runs grep(1) and fills the quickfix list, using
+--- --include/--exclude (and --exclude-dir for a glob ending in "/").
+---@param opts? { pattern?: string, include?: string|string[], exclude?: string|string[], path?: string, force_grep?: boolean }
 function M.grep_with_filters(opts)
   opts = opts or {}
   local pattern = opts.pattern
@@ -237,6 +336,16 @@ function M.grep_with_filters(opts)
   end
   include = normalize_globs(include)
   exclude = normalize_globs(exclude)
+  local path_target
+  if opts.path ~= nil and opts.path ~= '' then
+    local abs = normalize_search_path(opts.path)
+    if not abs then
+      vim.notify('nvim-forge: not a file or directory: '
+        .. tostring(opts.path), vim.log.levels.WARN)
+      return
+    end
+    path_target = abs
+  end
 
   if vim.fn.executable('rg') == 1 and not opts.force_grep then
     local globs = {}
@@ -245,9 +354,11 @@ function M.grep_with_filters(opts)
       globs[#globs + 1] = glob:sub(-1) == '/' and '!' .. glob .. '**'
         or '!' .. glob
     end
-    builtin.live_grep({ default_text = pattern, glob_pattern = globs })
+    local live_opts = { default_text = pattern, glob_pattern = globs }
+    if path_target then live_opts.search_dirs = { path_target } end
+    builtin.live_grep(live_opts)
   else
-    run_grep(pattern, include, exclude)
+    run_grep(pattern, include, exclude, path_target or '.')
   end
 end
 
@@ -255,6 +366,21 @@ map('n', '<leader>fg', function() M.live_grep() end,
   { desc = 'Live grep picker (rg or grep fallback)' })
 map('n', '<leader>fG', function() M.grep_with_filters() end,
   { desc = 'Grep with include/exclude filters' })
+map('n', '<leader>fp', function() M.search_path() end,
+  { desc = 'Live grep in a specific directory or file' })
+
+vim.api.nvim_create_user_command('NVFSearchPath', function(info)
+  local arg = vim.trim(info.args or '')
+  local q = arg:sub(1, 1)
+  if (q == '"' or q == "'") and arg:sub(-1) == q then
+    arg = arg:sub(2, -2)
+  end
+  M.search_path({ path = arg ~= '' and arg or nil })
+end, {
+  nargs = '?',
+  complete = 'file',
+  desc = 'Live grep in a specific directory or file',
+})
 
 -- Quickfix / location-list results (the no-rg grep fallback, git changes,
 -- diagnostics, LSP references) get the same "open in another tab" key as

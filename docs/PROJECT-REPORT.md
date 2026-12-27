@@ -18,12 +18,12 @@ A complete, self-contained, **offline** Neovim distribution for Ubuntu
 
 | File | Size | Notes |
 |---|---|---|
-| `dist/nvim-forge_1.0.6_amd64.deb` | 290 MB | ~1.15 GiB installed |
+| `dist/nvim-forge_1.0.7_amd64.deb` | 289 MB | ~1.15 GiB installed |
 | `dist/SHA256SUMS` | — | checksum of the .deb |
 | `dist/TEST-REPORT.md` | — | offline acceptance results |
 
 SHA-256 of the .deb:
-`f0aa6001e413f05b92d431ad69a4053057dba80b3618af32788267ee436efe53`
+`6b05685b76acdf2fb218702b09a7d9463db52729c7a69ed4e6f2eaec5dda7be6`
 
 Package metadata: `Depends: libc6 (>= 2.35), libgcc-s1, libstdc++6`,
 `Recommends: fontconfig`, `Architecture: amd64`. The only maintainer scripts
@@ -55,7 +55,7 @@ checksum files at fetch time). License texts of all 22 components ship in
 ## 4. Use / uninstall
 
 ```sh
-sudo dpkg -i nvim-forge_1.0.6_amd64.deb   # install
+sudo dpkg -i nvim-forge_1.0.7_amd64.deb   # install
 nvim-forge [file]                          # launch (Space = leader)
 sudo dpkg -r nvim-forge                    # remove (user state kept)
 ```
@@ -90,6 +90,17 @@ Telescope live_grep with `rg --glob` filters; on the offline target it uses
 `grep(1)` with `--include`/`--exclude`/`--exclude-dir` and fills quickfix. A
 trailing slash excludes a directory (e.g. `vendor/`). Acceptance T20 checks the
 generated command and runs a real filtered search.
+
+Pattern search can be scoped to a specific directory or file with `<leader>fp`
+(or `:NVFSearchPath [path]`). The prompt defaults to the current buffer's
+directory, accepts relative paths, `~`, and paths with spaces, and then opens
+the live grep picker restricted to that path (ripgrep `search_dirs` when `rg`
+is available; grep-backed picker rooted at the chosen directory or the single
+file otherwise). `<CR>`/`<C-t>` keep their current-tab/new-tab behavior, and
+`grep_with_filters` also accepts an optional `path`. Invalid paths warn without
+opening a picker. Acceptance T26 verifies directory scoping (including
+trailing slashes), single-file search, paths with spaces, `:NVFSearchPath`
+quoting, and filtered grep with a path.
 
 Indentation defaults to literal tab characters everywhere: a catch-all
 `FileType *` autocmd sets `noexpandtab`, `tabstop=4`, `shiftwidth=4` and
@@ -178,10 +189,10 @@ Individual steps: `fetch.sh` (download+verify pins) → `sandbox.sh`
 (prepare Ubuntu 22.04 proot rootfses) → `build-parsers.sh` (compile
 grammars inside the 22.04 sandbox) → `stage.sh` (assemble /opt tree) →
 `check-elf.sh` (ldd + glibc ceilings) → `build-deb.sh` → `verify.sh`
-(26-check offline acceptance suite, writes `dist/TEST-REPORT.md`).
+(27-check offline acceptance suite, writes `dist/TEST-REPORT.md`).
 
 The version is read from `manifest/pins-locked.json` (`version`, currently
-`1.0.6`) and can be overridden with `NVF_VERSION`, e.g.
+`1.0.7`) and can be overridden with `NVF_VERSION`, e.g.
 `NVF_VERSION=1.2.3 bash scripts/build-all.sh`. The same override is used by
 GitHub Actions: `.github/workflows/build-deb.yml` accepts a manual `version`
 input and also triggers on `v<version>` tags. Explicit versions publish both
@@ -190,10 +201,10 @@ pushes only refresh `continuous`.
 
 Every pushed change bumps the patch component and gets a matching annotated
 `v<version>` tag. The first baseline release is `v1.0.0`; the versioning policy
-has been in force since `v1.0.1`; the current release is `v1.0.6`. Both
+has been in force since `v1.0.1`; the current release is `v1.0.7`. Both
 manifest files carry the authoritative version.
 
-## 6. Test results — 26/26 PASS
+## 6. Test results — 27/27 PASS
 
 Run in a pristine ubuntu-base-22.04.5 rootfs (see §8 for why proot):
 
@@ -221,7 +232,8 @@ Run in a pristine ubuntu-base-22.04.5 rootfs (see §8 for why proot):
 | T23 | final newline preserved (no newline added to files that lacked one) |
 | T24 | English spell checker: bundled `en` dictionary, prose filetypes auto-on, `<leader>sp` toggle |
 | T25 | Markdown viewer: rendered preview split, live refresh, `<CR>` source jump, `q` close |
-| T26 | `dpkg -r` removes bundle+launcher; system nvim and user state kept |
+| T26 | path-scoped pattern search: `<leader>fp` / `:NVFSearchPath` directory, file, spaces, filters+path |
+| T27 | `dpkg -r` removes bundle+launcher; system nvim and user state kept |
 
 ELF audit ceilings: max `GLIBC_2.34`, max `GLIBCXX_3.4.21` — inside the
 Ubuntu 22.04 baseline (2.35 / 3.4.30). glibc/libstdc++ are never bundled;

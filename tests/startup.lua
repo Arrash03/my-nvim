@@ -68,7 +68,7 @@ do
   local ok, err = pcall(require, 'forge.git')
   check('require("forge.git")', ok, err)
   for _, cmd in ipairs({ 'NVFGitChanges', 'NVFGitBlame', 'NVFGitRefresh',
-                         'NVFMarkdownPreview' }) do
+                         'NVFMarkdownPreview', 'NVFSearchPath' }) do
     check('command :' .. cmd, vim.fn.exists(':' .. cmd) == 2)
   end
   for _, key in ipairs({ '<leader>gc', '<leader>gb', '<leader>gR', '[g', ']g' }) do
@@ -136,7 +136,8 @@ do
 end
 for _, key in ipairs({
   '<leader>cd', '<leader>lr', '<leader>lc', '<leader>fi', '<leader>fG',
-  '<leader>ff', '<leader>fF', '<leader>sp', '<leader>mp',
+  '<leader>ff', '<leader>fF', '<leader>fg', '<leader>fp',
+  '<leader>sp', '<leader>mp',
   '<leader>t', '<leader>tc', '<leader>to', '<leader>tf', '<leader>tl',
 }) do
   check('mapping ' .. key .. ' defined', vim.fn.maparg(key, 'n') ~= '')

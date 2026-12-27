@@ -21,6 +21,8 @@ check('grep --exclude-dir is built',
   joined:find('%-%-exclude%-dir=vendor') ~= nil, joined)
 check('grep pattern is protected by --', joined:find('%-%- needle %.') ~= nil,
   joined)
+check('grep always prints filenames (for single-file paths)',
+  joined:find('%-rnH ') ~= nil, joined)
 
 local root = vim.fn.tempname()
 vim.fn.mkdir(root .. '/vendor', 'p')

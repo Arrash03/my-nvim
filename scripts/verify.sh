@@ -30,14 +30,15 @@
 #   T23  final newline: don't add one to files that lacked it; keep normal EOL
 #   T24  English spell checker: bundled dictionary, prose filetypes, toggle
 #   T25  Markdown viewer: rendered split preview, live refresh, source jump
-#   T26  clean removal via dpkg -r (system Neovim + user state kept)
+#   T26  path-scoped pattern search: <leader>fp / :NVFSearchPath, dir/file/spaces
+#   T27  clean removal via dpkg -r (system Neovim + user state kept)
 #
 # Writes dist/TEST-REPORT.md.  Exit code = number of failed checks.
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 VERSION=$(jqv '.version // empty')
-[[ -n "$VERSION" ]] || VERSION=1.0.6
+[[ -n "$VERSION" ]] || VERSION=1.0.7
 DEB="$DIST_DIR/nvim-forge_${VERSION}_amd64.deb"
 REPORT="$DIST_DIR/TEST-REPORT.md"
 T="$ROOTFS_TEST"
@@ -392,7 +393,16 @@ else
   row FAIL T25 "Markdown viewer" "rc=$RC ${OUT//$'\n'/ }"
 fi
 
-# ------------------------------------------------------ T26 clean removal
+# ------------------------------------------------ T26 path-scoped search
+sroot /usr/bin/nvim-forge --headless --cmd 'set nomore' \
+  "$WORK/search-tabs.txt" -c 'luafile /nvf-build/tests/search_path.lua'
+if [[ $RC -eq 0 ]] && have NVF-SEARCH-PATH-OK && ! have NVF-SEARCH-PATH-FAIL; then
+  row PASS T26 "search in specific path: <leader>fp / :NVFSearchPath scope dir/file/spaces, filters+path"
+else
+  row FAIL T26 "path-scoped pattern search" "rc=$RC ${OUT//$'\n'/ }"
+fi
+
+# ------------------------------------------------------ T27 clean removal
 sroot /bin/bash -c 'dpkg -r nvim-forge </dev/null'
 rm_rc=$RC; rm_out=$OUT
 sroot /bin/bash -c '
@@ -403,9 +413,9 @@ sroot /bin/bash -c '
   [ -d /home/tester/.local/state/nvim-forge ] && echo user-state-kept'
 if [[ $rm_rc -eq 0 ]] && have opt-gone && have launcher-gone \
    && have "$SYS_MD5" && have user-state-kept; then
-  row PASS T26 "dpkg -r removes bundle + launcher; system nvim and user state kept"
+  row PASS T27 "dpkg -r removes bundle + launcher; system nvim and user state kept"
 else
-  row FAIL T26 "clean removal" "rc=$rm_rc ${OUT//$'\n'/ }"
+  row FAIL T27 "clean removal" "rc=$rm_rc ${OUT//$'\n'/ }"
 fi
 
 # --------------------------------------------------------------- report

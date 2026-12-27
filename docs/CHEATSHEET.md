@@ -81,6 +81,7 @@ Extras that work without keymaps:
 | `<leader>fo` | n | recent files |
 | `<leader>fb` | n | open buffers (MRU sorted) |
 | `<leader>fg` | n | live grep picker; Enter current tab, `<C-t>` new tab (ripgrep or system grep) |
+| `<leader>fp` | n | live grep scoped to a chosen directory or file (`:NVFSearchPath [path]`) |
 | `<leader>fG` | n | grep with include/exclude file globs |
 | `<leader>fs` | n | document symbols (outline of current file) |
 | `<leader>fd` | n | diagnostics picker (all buffers) |
@@ -103,6 +104,12 @@ Exclude: test_*.py,*.min.js,vendor/
 Leave include blank for all files, exclude blank for none. A trailing `/`
 excludes a directory (`vendor/`). With `rg`, results open in Telescope with
 `--glob` filters; without `rg`, the offline `grep` fallback fills quickfix.
+
+Search a specific path with `<leader>fp` (or `:NVFSearchPath [path]`): enter a
+directory or file path, then type the pattern in the live grep prompt. Paths
+may be relative, start with `~`, or contain spaces; `:NVFSearchPath "my dir"`
+accepts a quoted path. Results are limited to that path, and `Enter`/`<C-t>`
+still open in the current/new tab.
 
 Tabs (open many files, then switch):
 
