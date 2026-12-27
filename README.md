@@ -34,7 +34,7 @@ commits listed in `manifest/pins.json` / `manifest/pins-locked.json`.
 ## Install
 
 ```sh
-sudo dpkg -i nvim-forge_1.0.5_amd64.deb
+sudo dpkg -i nvim-forge_1.0.6_amd64.deb
 nvim-forge            # start the editor
 ```
 
@@ -84,6 +84,7 @@ particular home directory, and no root privileges are required to run it.
 | `<leader>fF`    | find files, Enter opens in a new tab         |
 | `<leader>fg`    | live grep picker (ripgrep or grep fallback)  |
 | `<leader>sp`    | toggle English spell checker in this window  |
+| `<leader>mp`    | toggle rendered Markdown preview split       |
 | `<leader>fG`    | grep with include/exclude file filters       |
 | `<leader>gc`    | Git: list changed/untracked files            |
 | `<leader>gb`    | Git: toggle inline blame                     |
@@ -116,6 +117,22 @@ into spaces: Python uses **4 spaces**, Lua uses **2 spaces**, and Markdown uses
 nvim-forge does **not** add a final newline to a file that did not have one.
 `fixendofline` is disabled, so editing and saving a no-newline file preserves
 that exact state. Files that already end with a newline keep it as usual.
+
+### Markdown viewer
+
+Markdown files get both readable raw editing and a rendered preview:
+
+- Opening a `.md` file enables wrapping, prose indentation, spell checking
+  and concealed markup (`:set conceallevel=0 nowrap` shows the raw syntax).
+- `<leader>mp` (or `:NVFMarkdownPreview [open|close|refresh]`) opens a
+  read-only preview split beside the source. Headings, emphasis, inline and
+  fenced code, bullet/numbered/task lists, block quotes, links/images, tables
+  and horizontal rules are rendered with the forge colours. Everything is
+  built into the config — no browser, external program or extra plugin is
+  involved.
+- The preview refreshes live while you edit. In the preview, `<CR>` jumps to
+  the corresponding source line, and `q` / `<Esc>` closes the split;
+  `<leader>mp` toggles it from the source.
 
 ### File explorer
 
@@ -372,8 +389,8 @@ NVF_VERSION=1.2.3 bash scripts/build-all.sh
 ```
 
 `NVF_VERSION` overrides the `version` field in
-`manifest/pins-locked.json` (currently `1.0.5`); when neither is set, the
-version falls back to `1.0.5`.
+`manifest/pins-locked.json` (currently `1.0.6`); when neither is set, the
+version falls back to `1.0.6`.
 
 ## Continuous deployment
 
@@ -381,12 +398,12 @@ Every push to `master` triggers `.github/workflows/build-deb.yml`, which on
 a clean Ubuntu 24.04 runner:
 
 1. installs host tooling (jq, gcc, libtalloc-dev, ...),
-2. resolves the package version (manifest `version`, currently `1.0.5`),
+2. resolves the package version (manifest `version`, currently `1.0.6`),
 3. builds proot (`scripts/build-proot.sh`, with a vendored-talloc fallback),
 4. restores the checksum-pinned download cache (keyed on
    `manifest/pins-locked.json`),
 5. runs `scripts/build-all.sh` (fetch + verify pins → 22.04 sandbox →
-   Tree-sitter parsers → stage → ELF audit → .deb → 25-check suite),
+   Tree-sitter parsers → stage → ELF audit → .deb → 26-check suite),
 6. uploads the .deb / SHA256SUMS / TEST-REPORT.md as run artifacts (named with
    the resolved version), and
 7. re-publishes them on the rolling **`continuous`** prerelease (the tag and
@@ -416,10 +433,10 @@ Before a release, update the `version` field in both
 `manifest/pins.json` and `manifest/pins-locked.json`, rebuild locally, then:
 
 ```sh
-git commit -am "Release v1.0.5"
-git tag -a v1.0.5 -m "nvim-forge 1.0.5"
+git commit -am "Release v1.0.6"
+git tag -a v1.0.6 -m "nvim-forge 1.0.6"
 git push origin master
-git push origin v1.0.5
+git push origin v1.0.6
 ```
 
 ## Known limitations

@@ -1,4 +1,4 @@
-# nvim-forge — project report (2026-10-20)
+# nvim-forge — project report (2026-12-27)
 
 Everything about the finished build in one place: what was produced, how to
 use it, how to rebuild it, what was tested, and what the caveats are.
@@ -18,12 +18,12 @@ A complete, self-contained, **offline** Neovim distribution for Ubuntu
 
 | File | Size | Notes |
 |---|---|---|
-| `dist/nvim-forge_1.0.5_amd64.deb` | 289 MB | ~1.15 GiB installed |
+| `dist/nvim-forge_1.0.6_amd64.deb` | 290 MB | ~1.15 GiB installed |
 | `dist/SHA256SUMS` | — | checksum of the .deb |
 | `dist/TEST-REPORT.md` | — | offline acceptance results |
 
 SHA-256 of the .deb:
-`9a212c8cc313ff1c54b177c38b73e4d61e6781d17f650691682c68681af5edaf`
+`f0aa6001e413f05b92d431ad69a4053057dba80b3618af32788267ee436efe53`
 
 Package metadata: `Depends: libc6 (>= 2.35), libgcc-s1, libstdc++6`,
 `Recommends: fontconfig`, `Architecture: amd64`. The only maintainer scripts
@@ -55,7 +55,7 @@ checksum files at fetch time). License texts of all 22 components ship in
 ## 4. Use / uninstall
 
 ```sh
-sudo dpkg -i nvim-forge_1.0.5_amd64.deb   # install
+sudo dpkg -i nvim-forge_1.0.6_amd64.deb   # install
 nvim-forge [file]                          # launch (Space = leader)
 sudo dpkg -r nvim-forge                    # remove (user state kept)
 ```
@@ -102,6 +102,15 @@ case and in every exception and checks the resulting character.
 `fixendofline` is disabled globally, so writing a file that lacked a final
 newline does not silently add one; files that already end with a newline keep
 it. Acceptance T23 edits both kinds of file and checks the exact bytes written.
+
+Markdown has a native rendered viewer (`forge.markdown`, no browser or extra
+plugin): `<leader>mp` / `:NVFMarkdownPreview` opens a read-only preview split
+with headings, emphasis, inline and fenced code, lists/tasks, block quotes,
+links/images, tables and rules styled with the forge theme; front matter and
+reference-link definitions are hidden. The preview refreshes live after edits,
+`<CR>` jumps back to the source line, and `q`/`<Esc>` closes it. Raw Markdown
+windows keep wrapping, concealed markup and prose spell checking. Acceptance
+T25 verifies rendering, highlights, live refresh, source jump and close.
 
 Optional Git Lens works without bundling git: when a `git` executable is on
 `PATH`, added/deleted lines get signcolumn marks (staged + unstaged), the
@@ -169,10 +178,10 @@ Individual steps: `fetch.sh` (download+verify pins) → `sandbox.sh`
 (prepare Ubuntu 22.04 proot rootfses) → `build-parsers.sh` (compile
 grammars inside the 22.04 sandbox) → `stage.sh` (assemble /opt tree) →
 `check-elf.sh` (ldd + glibc ceilings) → `build-deb.sh` → `verify.sh`
-(25-check offline acceptance suite, writes `dist/TEST-REPORT.md`).
+(26-check offline acceptance suite, writes `dist/TEST-REPORT.md`).
 
 The version is read from `manifest/pins-locked.json` (`version`, currently
-`1.0.5`) and can be overridden with `NVF_VERSION`, e.g.
+`1.0.6`) and can be overridden with `NVF_VERSION`, e.g.
 `NVF_VERSION=1.2.3 bash scripts/build-all.sh`. The same override is used by
 GitHub Actions: `.github/workflows/build-deb.yml` accepts a manual `version`
 input and also triggers on `v<version>` tags. Explicit versions publish both
@@ -181,10 +190,10 @@ pushes only refresh `continuous`.
 
 Every pushed change bumps the patch component and gets a matching annotated
 `v<version>` tag. The first baseline release is `v1.0.0`; the versioning policy
-has been in force since `v1.0.1`; the current release is `v1.0.5`. Both
+has been in force since `v1.0.1`; the current release is `v1.0.6`. Both
 manifest files carry the authoritative version.
 
-## 6. Test results — 25/25 PASS
+## 6. Test results — 26/26 PASS
 
 Run in a pristine ubuntu-base-22.04.5 rootfs (see §8 for why proot):
 
@@ -211,7 +220,8 @@ Run in a pristine ubuntu-base-22.04.5 rootfs (see §8 for why proot):
 | T22 | command mode: auto-popup suggestions while typing commands/files |
 | T23 | final newline preserved (no newline added to files that lacked one) |
 | T24 | English spell checker: bundled `en` dictionary, prose filetypes auto-on, `<leader>sp` toggle |
-| T25 | `dpkg -r` removes bundle+launcher; system nvim and user state kept |
+| T25 | Markdown viewer: rendered preview split, live refresh, `<CR>` source jump, `q` close |
+| T26 | `dpkg -r` removes bundle+launcher; system nvim and user state kept |
 
 ELF audit ceilings: max `GLIBC_2.34`, max `GLIBCXX_3.4.21` — inside the
 Ubuntu 22.04 baseline (2.35 / 3.4.30). glibc/libstdc++ are never bundled;
@@ -225,6 +235,8 @@ they come from the declared `Depends`.
   root, put its `bin` on the server's `cmd_env.PATH`) would fix it —
   then re-run `scripts/build-all.sh` (~10 min).
 - amd64 only; glibc ≥ 2.35 (Ubuntu 22.04+).
+- Markdown preview renders to Unicode text in a split (no HTML/browser or
+  inline image rendering).
 - Tree-sitter parsers ship for python/c/cpp/rust/markdown only.
 - No new LSP servers/parsers at runtime by design (offline): rebuild needed.
 

@@ -1,16 +1,16 @@
 # nvim-forge offline test report
 
-- Package: `nvim-forge_1.0.5_amd64.deb` (289M, installed 1208848 KiB)
-- Built: 2026-12-27 03:53:14 UTC
+- Package: `nvim-forge_1.0.6_amd64.deb` (290M, installed 1208884 KiB)
+- Built: 2026-12-27 05:47:49 UTC
 - Target: Ubuntu 22.04 (amd64), glibc baseline 2.35 (Ubuntu 22.04)
 - Environment: proot 5.4.0 sandbox on a pristine ubuntu-base-22.04.5
   rootfs (used instead of Docker/Podman: neither is available on the
   build host and unprivileged user namespaces are blocked by AppArmor).
-- Result: **25 passed, 0 failed**
+- Result: **26 passed, 0 failed**
 
 | ID | Check | Result |
 |----|-------|--------|
-| T01 | SHA256SUMS verified; metadata ok (sha256=9a212c8cc313ff1c…) | PASS |
+| T01 | SHA256SUMS verified; metadata ok (sha256=f0aa6001e413f05b…) | PASS |
 | T02 | clean dpkg -i install; system /usr/bin/nvim untouched | PASS |
 | T03 | nvim-forge --version -> NVIM v0.12.6 | PASS |
 | T04 | headless startup: theme, options, plugins, LSP config, exes | PASS |
@@ -34,9 +34,10 @@
 | T22 | command mode: suggestions pop up while typing; NVF commands/files offered | PASS |
 | T23 | final newline preserved (no EOL added to files without one) | PASS |
 | T24 | spell: bundled en dictionary, prose filetypes auto-on, <leader>sp toggle | PASS |
-| T25 | dpkg -r removes bundle + launcher; system nvim and user state kept | PASS |
+| T25 | Markdown viewer: rendered preview split, live refresh, source jump, close | PASS |
+| T26 | dpkg -r removes bundle + launcher; system nvim and user state kept | PASS |
 
-- Package SHA-256: `9a212c8cc313ff1c54b177c38b73e4d61e6781d17f650691682c68681af5edaf`
+- Package SHA-256: `f0aa6001e413f05b92d431ad69a4053057dba80b3618af32788267ee436efe53`
 
 ## Versions under test
 

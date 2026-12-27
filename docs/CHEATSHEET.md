@@ -243,6 +243,8 @@ Opening a `.md` file gives you a readable view out of the box:
 - **Syntax highlighting** via bundled `markdown` + `markdown_inline` Tree-sitter parsers (including inline code, links, emphasis, lists, headings, fenced blocks).
 - **Soft wrapping** (`wrap`, `linebreak`, `breakindent`) so prose flows to the window width instead of running off-screen.
 - **Concealed markup** (`conceallevel=2`, `concealcursor=""`) so `**bold**`, links, and similar markers render cleanly while you read.
+- **Rendered preview split**: `<leader>mp` (or `:NVFMarkdownPreview [open|close|refresh]`) opens a read-only preview beside the source with rendered headings, emphasis, inline/fenced code, lists, tasks, quotes, links, tables and rules. It updates live as you edit and needs no browser or external program.
+- In the preview: `<CR>` jumps to the matching source line, `q` / `<Esc>` closes it; `<leader>mp` toggles it from the source.
 
 Toggle back to raw markup when needed: `:set conceallevel=0 nowrap`.
 

@@ -67,12 +67,23 @@ end
 do
   local ok, err = pcall(require, 'forge.git')
   check('require("forge.git")', ok, err)
-  for _, cmd in ipairs({ 'NVFGitChanges', 'NVFGitBlame', 'NVFGitRefresh' }) do
+  for _, cmd in ipairs({ 'NVFGitChanges', 'NVFGitBlame', 'NVFGitRefresh',
+                         'NVFMarkdownPreview' }) do
     check('command :' .. cmd, vim.fn.exists(':' .. cmd) == 2)
   end
   for _, key in ipairs({ '<leader>gc', '<leader>gb', '<leader>gR', '[g', ']g' }) do
     check('mapping ' .. key, vim.fn.maparg(key, 'n') ~= '')
   end
+end
+
+-- Markdown viewer (native preview) ---------------------------------------
+do
+  local ok, err = pcall(require, 'forge.markdown')
+  check('require("forge.markdown")', ok, err)
+  check(':NVFMarkdownPreview command available',
+    vim.fn.exists(':NVFMarkdownPreview') == 2)
+  local hl = vim.api.nvim_get_hl(0, { name = 'NvfMdH1', link = false })
+  check('Markdown preview highlight groups defined', hl.fg ~= nil)
 end
 
 -- File explorer (nvim-tree) ----------------------------------------------
@@ -125,7 +136,7 @@ do
 end
 for _, key in ipairs({
   '<leader>cd', '<leader>lr', '<leader>lc', '<leader>fi', '<leader>fG',
-  '<leader>ff', '<leader>fF', '<leader>sp',
+  '<leader>ff', '<leader>fF', '<leader>sp', '<leader>mp',
   '<leader>t', '<leader>tc', '<leader>to', '<leader>tf', '<leader>tl',
 }) do
   check('mapping ' .. key .. ' defined', vim.fn.maparg(key, 'n') ~= '')

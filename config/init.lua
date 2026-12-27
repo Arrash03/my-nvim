@@ -65,6 +65,7 @@ require('forge.options')
 require('forge.keymaps')
 require('forge.autocmds')
 require('forge.treesitter')   -- bundled parsers + highlight/indent wiring
+require('forge.markdown')     -- native rendered Markdown preview (<leader>mp)
 require('forge.statusline')   -- lualine with the forge theme
 require('forge.picker')       -- telescope (+ rg-free grep fallback)
 require('forge.git')          -- optional Git Lens: blame + uncommitted changes

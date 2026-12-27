@@ -29,14 +29,15 @@
 #   T22  command-line suggestions: popup while typing :commands and file names
 #   T23  final newline: don't add one to files that lacked it; keep normal EOL
 #   T24  English spell checker: bundled dictionary, prose filetypes, toggle
-#   T25  clean removal via dpkg -r (system Neovim + user state kept)
+#   T25  Markdown viewer: rendered split preview, live refresh, source jump
+#   T26  clean removal via dpkg -r (system Neovim + user state kept)
 #
 # Writes dist/TEST-REPORT.md.  Exit code = number of failed checks.
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 VERSION=$(jqv '.version // empty')
-[[ -n "$VERSION" ]] || VERSION=1.0.5
+[[ -n "$VERSION" ]] || VERSION=1.0.6
 DEB="$DIST_DIR/nvim-forge_${VERSION}_amd64.deb"
 REPORT="$DIST_DIR/TEST-REPORT.md"
 T="$ROOTFS_TEST"
@@ -382,7 +383,16 @@ else
   row FAIL T24 "English spell checker" "rc=$RC ${OUT//$'\n'/ }"
 fi
 
-# ------------------------------------------------------ T25 clean removal
+# ------------------------------------------------------- T25 Markdown viewer
+sroot /usr/bin/nvim-forge --headless --cmd 'set nomore' \
+  -c 'luafile /nvf-build/tests/markdown_viewer.lua'
+if [[ $RC -eq 0 ]] && have NVF-MARKDOWN-OK && ! have NVF-MARKDOWN-FAIL; then
+  row PASS T25 "Markdown viewer: rendered preview split, live refresh, source jump, close"
+else
+  row FAIL T25 "Markdown viewer" "rc=$RC ${OUT//$'\n'/ }"
+fi
+
+# ------------------------------------------------------ T26 clean removal
 sroot /bin/bash -c 'dpkg -r nvim-forge </dev/null'
 rm_rc=$RC; rm_out=$OUT
 sroot /bin/bash -c '
@@ -393,9 +403,9 @@ sroot /bin/bash -c '
   [ -d /home/tester/.local/state/nvim-forge ] && echo user-state-kept'
 if [[ $rm_rc -eq 0 ]] && have opt-gone && have launcher-gone \
    && have "$SYS_MD5" && have user-state-kept; then
-  row PASS T25 "dpkg -r removes bundle + launcher; system nvim and user state kept"
+  row PASS T26 "dpkg -r removes bundle + launcher; system nvim and user state kept"
 else
-  row FAIL T25 "clean removal" "rc=$rm_rc ${OUT//$'\n'/ }"
+  row FAIL T26 "clean removal" "rc=$rm_rc ${OUT//$'\n'/ }"
 fi
 
 # --------------------------------------------------------------- report
