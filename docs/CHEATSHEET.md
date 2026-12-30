@@ -82,6 +82,7 @@ Extras that work without keymaps:
 | `<leader>fb` | n | open buffers (MRU sorted) |
 | `<leader>fg` | n | live grep picker; Enter current tab, `<C-t>` new tab (ripgrep or system grep) |
 | `<leader>fp` | n | live grep scoped to a chosen directory or file (`:NVFSearchPath [path]`) |
+| `<leader>fR` | n | replace a pattern across files under a chosen path (`:NVFReplace [path]`) |
 | `<leader>fG` | n | grep with include/exclude file globs |
 | `<leader>fs` | n | document symbols (outline of current file) |
 | `<leader>fd` | n | diagnostics picker (all buffers) |
@@ -110,6 +111,14 @@ directory or file path, then type the pattern in the live grep prompt. Paths
 may be relative, start with `~`, or contain spaces; `:NVFSearchPath "my dir"`
 accepts a quoted path. Results are limited to that path, and `Enter`/`<C-t>`
 still open in the current/new tab.
+
+Replace in a specific path with `<leader>fR` (or `:NVFReplace [path]`): enter
+the path, the search pattern (Vim regex, like `:substitute`), and the
+replacement text. It finds matching files with `grep -rl` (skipping `.git`,
+`node_modules`, `target`, `__pycache__` and binary files), asks for
+confirmation, then applies `:substitute` and writes only changed files.
+Leave the replacement empty to delete matches. Paths, spaces, and quoted
+`:NVFReplace "my dir"` work the same way as `<leader>fp`.
 
 Tabs (open many files, then switch):
 

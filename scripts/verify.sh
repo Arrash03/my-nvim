@@ -31,14 +31,15 @@
 #   T24  English spell checker: bundled dictionary, prose filetypes, toggle
 #   T25  Markdown viewer: rendered split preview, live refresh, source jump
 #   T26  path-scoped pattern search: <leader>fp / :NVFSearchPath, dir/file/spaces
-#   T27  clean removal via dpkg -r (system Neovim + user state kept)
+#   T27  path-scoped replace across files: <leader>fR / :NVFReplace
+#   T28  clean removal via dpkg -r (system Neovim + user state kept)
 #
 # Writes dist/TEST-REPORT.md.  Exit code = number of failed checks.
 # ---------------------------------------------------------------------------
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 VERSION=$(jqv '.version // empty')
-[[ -n "$VERSION" ]] || VERSION=1.0.7
+[[ -n "$VERSION" ]] || VERSION=1.0.8
 DEB="$DIST_DIR/nvim-forge_${VERSION}_amd64.deb"
 REPORT="$DIST_DIR/TEST-REPORT.md"
 T="$ROOTFS_TEST"
@@ -402,7 +403,16 @@ else
   row FAIL T26 "path-scoped pattern search" "rc=$RC ${OUT//$'\n'/ }"
 fi
 
-# ------------------------------------------------------ T27 clean removal
+# ------------------------------------------------ T27 path-scoped replace
+sroot /usr/bin/nvim-forge --headless --cmd 'set nomore' \
+  "$WORK/search-tabs.txt" -c 'luafile /nvf-build/tests/replace_path.lua'
+if [[ $RC -eq 0 ]] && have NVF-REPLACE-PATH-OK && ! have NVF-REPLACE-PATH-FAIL; then
+  row PASS T27 "replace in specific path: <leader>fR / :NVFReplace dir/file/spaces/filters"
+else
+  row FAIL T27 "path-scoped replace" "rc=$RC ${OUT//$'\n'/ }"
+fi
+
+# ------------------------------------------------------ T28 clean removal
 sroot /bin/bash -c 'dpkg -r nvim-forge </dev/null'
 rm_rc=$RC; rm_out=$OUT
 sroot /bin/bash -c '
@@ -413,9 +423,9 @@ sroot /bin/bash -c '
   [ -d /home/tester/.local/state/nvim-forge ] && echo user-state-kept'
 if [[ $rm_rc -eq 0 ]] && have opt-gone && have launcher-gone \
    && have "$SYS_MD5" && have user-state-kept; then
-  row PASS T27 "dpkg -r removes bundle + launcher; system nvim and user state kept"
+  row PASS T28 "dpkg -r removes bundle + launcher; system nvim and user state kept"
 else
-  row FAIL T27 "clean removal" "rc=$rm_rc ${OUT//$'\n'/ }"
+  row FAIL T28 "clean removal" "rc=$rm_rc ${OUT//$'\n'/ }"
 fi
 
 # --------------------------------------------------------------- report

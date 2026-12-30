@@ -34,7 +34,7 @@ commits listed in `manifest/pins.json` / `manifest/pins-locked.json`.
 ## Install
 
 ```sh
-sudo dpkg -i nvim-forge_1.0.7_amd64.deb
+sudo dpkg -i nvim-forge_1.0.8_amd64.deb
 nvim-forge            # start the editor
 ```
 
@@ -84,6 +84,7 @@ particular home directory, and no root privileges are required to run it.
 | `<leader>fF`    | find files, Enter opens in a new tab         |
 | `<leader>fg`    | live grep picker (ripgrep or grep fallback)  |
 | `<leader>fp`    | live grep scoped to a chosen directory/file  |
+| `<leader>fR`    | replace a pattern across files in a path     |
 | `<leader>sp`    | toggle English spell checker in this window  |
 | `<leader>mp`    | toggle rendered Markdown preview split       |
 | `<leader>fG`    | grep with include/exclude file filters       |
@@ -115,6 +116,19 @@ the current buffer’s directory (or the working directory); relative paths,
 runs inside the chosen directory (or searches just the chosen file). `Enter`
 and `<C-t>` keep their usual current-tab/new-tab behavior. Invalid paths warn
 without opening a picker, and `:NVFSearchPath "my dir"` accepts a quoted path.
+
+### Replace in a specific path
+
+`<leader>fR` (or `:NVFReplace [path]`) replaces a pattern across matching files
+under a chosen directory or file. It prompts for the path (same defaults and
+space handling as `<leader>fp`), the search pattern (Vim regex, like
+`:substitute`), and the replacement text. Matching files are found with
+`grep -rl` using the same ignored directories (`.git`, `node_modules`,
+`target`, `__pycache__`, binary files skipped); include/exclude globs are
+supported through the Lua API. Before writing anything it asks for
+confirmation, then edits each matching file's buffer with `:substitute` and
+writes only files that changed. Empty replacement text deletes matches;
+invalid paths warn and do nothing.
 
 ### Indentation
 
@@ -198,6 +212,8 @@ you have two or more tabs.
   from system `grep -rn` instead.
 - `<leader>fp` / `:NVFSearchPath [path]`: same live grep picker, but first
   asks for a directory or file path and only searches inside that path.
+- `<leader>fR` / `:NVFReplace [path]`: replace a pattern in matching files
+  under that path (asks for confirmation before writing).
 - From other Telescope pickers (`<leader>fb`, …): select a file or text match
   and press `<C-t>` to open it in a new tab; `<C-v>`/`<C-x>` open splits
   instead.
@@ -403,8 +419,8 @@ NVF_VERSION=1.2.3 bash scripts/build-all.sh
 ```
 
 `NVF_VERSION` overrides the `version` field in
-`manifest/pins-locked.json` (currently `1.0.7`); when neither is set, the
-version falls back to `1.0.7`.
+`manifest/pins-locked.json` (currently `1.0.8`); when neither is set, the
+version falls back to `1.0.8`.
 
 ## Continuous deployment
 
@@ -412,12 +428,12 @@ Every push to `master` triggers `.github/workflows/build-deb.yml`, which on
 a clean Ubuntu 24.04 runner:
 
 1. installs host tooling (jq, gcc, libtalloc-dev, ...),
-2. resolves the package version (manifest `version`, currently `1.0.7`),
+2. resolves the package version (manifest `version`, currently `1.0.8`),
 3. builds proot (`scripts/build-proot.sh`, with a vendored-talloc fallback),
 4. restores the checksum-pinned download cache (keyed on
    `manifest/pins-locked.json`),
 5. runs `scripts/build-all.sh` (fetch + verify pins → 22.04 sandbox →
-   Tree-sitter parsers → stage → ELF audit → .deb → 27-check suite),
+   Tree-sitter parsers → stage → ELF audit → .deb → 28-check suite),
 6. uploads the .deb / SHA256SUMS / TEST-REPORT.md as run artifacts (named with
    the resolved version), and
 7. re-publishes them on the rolling **`continuous`** prerelease (the tag and
@@ -447,10 +463,10 @@ Before a release, update the `version` field in both
 `manifest/pins.json` and `manifest/pins-locked.json`, rebuild locally, then:
 
 ```sh
-git commit -am "Release v1.0.7"
-git tag -a v1.0.7 -m "nvim-forge 1.0.7"
+git commit -am "Release v1.0.8"
+git tag -a v1.0.8 -m "nvim-forge 1.0.8"
 git push origin master
-git push origin v1.0.7
+git push origin v1.0.8
 ```
 
 ## Known limitations

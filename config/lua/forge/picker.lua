@@ -7,8 +7,9 @@
   mapping never silently breaks.  `<leader>ff` opens the selected file in the
   current tab and `<leader>fF` opens it in a new tab; `<C-t>` opens a new tab
   in every picker.  `<leader>fp` / `:NVFSearchPath` scopes live grep to a
-  chosen directory or file.  quickfix/location lists use
-  forge.picker.open_entry_in_tab().
+  chosen directory or file, and `<leader>fR` / `:NVFReplace` replaces a
+  pattern across files under a chosen directory or file.  quickfix/location
+  lists use forge.picker.open_entry_in_tab().
 ]]
 
 local actions = require('telescope.actions')
@@ -154,12 +155,7 @@ local function normalize_search_path(path)
   return abs, is_dir and 'dir' or 'file'
 end
 
-function M.build_grep_command(pattern, include, exclude, path)
-  local cmd = {
-    'grep', '-rnH', '--binary-files=without-match',
-    '--exclude-dir=.git', '--exclude-dir=node_modules',
-    '--exclude-dir=target',
-  }
+local function append_glob_filters(cmd, include, exclude)
   for _, glob in ipairs(normalize_globs(include)) do
     cmd[#cmd + 1] = '--include=' .. glob
   end
@@ -170,6 +166,29 @@ function M.build_grep_command(pattern, include, exclude, path)
       cmd[#cmd + 1] = '--exclude=' .. glob
     end
   end
+  return cmd
+end
+
+function M.build_grep_command(pattern, include, exclude, path)
+  local cmd = {
+    'grep', '-rnH', '--binary-files=without-match',
+    '--exclude-dir=.git', '--exclude-dir=node_modules',
+    '--exclude-dir=target',
+  }
+  append_glob_filters(cmd, include, exclude)
+  local target = path
+  if target == nil or target == '' then target = '.' end
+  vim.list_extend(cmd, { '--', pattern, target })
+  return cmd
+end
+
+function M.build_grep_files_command(pattern, include, exclude, path)
+  local cmd = {
+    'grep', '-rlIH', '--binary-files=without-match',
+    '--exclude-dir=.git', '--exclude-dir=node_modules',
+    '--exclude-dir=target', '--exclude-dir=__pycache__',
+  }
+  append_glob_filters(cmd, include, exclude)
   local target = path
   if target == nil or target == '' then target = '.' end
   vim.list_extend(cmd, { '--', pattern, target })
@@ -310,6 +329,128 @@ function M.search_path(opts)
   return M.live_grep(opts)
 end
 
+local function choose_sub_delimiter(pattern, replacement)
+  for _, delim in ipairs({ '/', '#', '@', '!', '%', ';', ',', ':',
+      '?', '+', '=', '-', '_', '~', '^', '&' }) do
+    if not pattern:find(delim, 1, true)
+       and not replacement:find(delim, 1, true) then
+      return delim
+    end
+  end
+end
+
+local function apply_replacement(file, pattern, replacement)
+  local delim = choose_sub_delimiter(pattern, replacement)
+  if not delim then
+    return false, false, 'no safe substitute delimiter'
+  end
+  local bufnr = vim.fn.bufadd(file)
+  vim.fn.bufload(bufnr)
+  if not vim.api.nvim_buf_is_loaded(bufnr) then
+    return false, false, 'cannot load buffer'
+  end
+  local ok, res = pcall(vim.api.nvim_buf_call, bufnr, function()
+    local tick = vim.api.nvim_buf_get_changedtick(bufnr)
+    vim.cmd('silent keepjumps keeppatterns %s' .. delim .. pattern .. delim
+      .. replacement .. delim .. 'ge')
+    if vim.api.nvim_buf_get_changedtick(bufnr) ~= tick then
+      vim.cmd('silent update')
+      return true
+    end
+    return false
+  end)
+  if not ok then
+    return false, false, res
+  end
+  return true, res == true
+end
+
+--- `<leader>fR` / `:NVFReplace`: replace a pattern in files under a chosen
+--- directory or file.  Matching files are found with grep (respecting
+--- include/exclude globs and skipping .git/node_modules/target/__pycache__),
+--- then each file's buffer is edited with Vim's :substitute and written
+--- only when it changed.
+---@param opts? { path?: string, pattern?: string, replacement?: string, include?: string|string[], exclude?: string|string[], confirm?: boolean }
+---@return { files: number, changed: number, path: string, cancelled?: boolean, failed?: string[] }|nil
+function M.replace_in_path(opts)
+  opts = vim.deepcopy(opts or {})
+  local path = opts.path
+  if path == nil then
+    local default = vim.fn.expand('%:p:h')
+    if default == nil or default == '' then default = vim.uv.cwd() end
+    path = vim.fn.input('Replace in path (directory or file): ',
+      default, 'file')
+    if path == nil then return end
+    path = vim.trim(path)
+    if path == '' then return end
+  end
+  local pattern = opts.pattern
+  if pattern == nil or pattern == '' then
+    pattern = vim.fn.input('Replace pattern (Vim regex): ')
+    if pattern == nil or pattern == '' then return end
+  end
+  local replacement = opts.replacement
+  if replacement == nil then
+    replacement = vim.fn.input('Replace with: ')
+    if replacement == nil then return end
+  end
+  local abs = normalize_search_path(path)
+  if not abs then
+    vim.notify('nvim-forge: not a file or directory: ' .. tostring(path),
+      vim.log.levels.WARN)
+    return
+  end
+  local include = normalize_globs(opts.include)
+  local exclude = normalize_globs(opts.exclude)
+  local cmd = M.build_grep_files_command(pattern, include, exclude, abs)
+  local out = vim.fn.systemlist(cmd)
+  if vim.v.shell_error > 1 then
+    vim.notify('nvim-forge: grep failed: ' .. table.concat(out, '\n'),
+      vim.log.levels.ERROR)
+    return
+  end
+  local files, seen = {}, {}
+  for _, line in ipairs(out) do
+    if line ~= '' and not seen[line] then
+      seen[line] = true
+      files[#files + 1] = line
+    end
+  end
+  if #files == 0 then
+    vim.notify('No matches for: ' .. pattern, vim.log.levels.INFO)
+    return { files = 0, changed = 0, path = abs }
+  end
+  local label = vim.fn.fnamemodify(abs, ':~:.')
+  if label == '' then label = abs end
+  if opts.confirm ~= false then
+    local choice = vim.fn.confirm(
+      string.format('Replace %s in %d file(s) under %s?',
+        pattern, #files, label),
+      '&Replace\n&Cancel', 2)
+    if choice ~= 1 then
+      vim.notify('nvim-forge: replace cancelled', vim.log.levels.INFO)
+      return { files = #files, changed = 0, path = abs, cancelled = true }
+    end
+  end
+  local changed, failures = 0, {}
+  for _, file in ipairs(files) do
+    local ok, did, err = apply_replacement(file, pattern, replacement)
+    if not ok then
+      failures[#failures + 1] = file .. ': ' .. tostring(err)
+    elseif did then
+      changed = changed + 1
+    end
+  end
+  if #failures > 0 then
+    vim.notify('nvim-forge: replace failed: '
+      .. table.concat(failures, '; '), vim.log.levels.WARN)
+  end
+  vim.notify(string.format('nvim-forge: replaced in %d of %d file(s)',
+    changed, #files), vim.log.levels.INFO)
+  return { files = #files, changed = changed, path = abs,
+    failed = failures }
+end
+
 --- Search with optional include/exclude file globs and an optional path.
 ---
 --- With ripgrep installed this opens Telescope live_grep with rg --glob
@@ -368,6 +509,8 @@ map('n', '<leader>fG', function() M.grep_with_filters() end,
   { desc = 'Grep with include/exclude filters' })
 map('n', '<leader>fp', function() M.search_path() end,
   { desc = 'Live grep in a specific directory or file' })
+map('n', '<leader>fR', function() M.replace_in_path() end,
+  { desc = 'Replace pattern in a specific directory or file' })
 
 vim.api.nvim_create_user_command('NVFSearchPath', function(info)
   local arg = vim.trim(info.args or '')
@@ -380,6 +523,19 @@ end, {
   nargs = '?',
   complete = 'file',
   desc = 'Live grep in a specific directory or file',
+})
+
+vim.api.nvim_create_user_command('NVFReplace', function(info)
+  local arg = vim.trim(info.args or '')
+  local q = arg:sub(1, 1)
+  if (q == '"' or q == "'") and arg:sub(-1) == q then
+    arg = arg:sub(2, -2)
+  end
+  M.replace_in_path({ path = arg ~= '' and arg or nil })
+end, {
+  nargs = '?',
+  complete = 'file',
+  desc = 'Replace pattern in a specific directory or file',
 })
 
 -- Quickfix / location-list results (the no-rg grep fallback, git changes,
